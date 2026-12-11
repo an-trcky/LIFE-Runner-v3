@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LIFE Runner</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #1ec8b0;
+  --teal-d: #0ea898;
+  --teal-s: #e4faf7;
+  --blue: #3b9edd;
+  --blue-s: #e6f3fd;
+  --green: #3dba8c;
+  --green-s: #e4f5ee;
+  --orange: #ff8c42;
+  --orange-s: #fff1e6;
+  --red: #ff5f5f;
+  --red-s: #fff0f0;
+  --yellow: #ffc130;
+  --yellow-s: #fffbe6;
+  --purple-s: #f0eeff;
+  --bg: #f2f7fc;
+  --card: #fff;
+  --text: #1a2a3a;
+  --mid: #5a7a96;
+  --light: #9ab0c4;
+  --border: #d8eaf5;
+  --r: 18px;
+  --rs: 12px;
+  --sh: 0 2px 14px rgba(20,80,160,.08);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* PAGE */
+.page { display: none; }
+.page.active { display: block; animation: fadeUp .3s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+
+/* SPLASH */
+.splash {
+background: linear-gradient(135deg, #0ea898 0%, #3b9edd 55%, #7c6cf0 100%);
+padding: 40px 24px 52px;
+position: relative;
+overflow: hidden;
+}
+.splash-b1 { position:absolute; top:-50px; right:-50px; width:200px; height:200px; background:rgba(255,255,255,.09); border-radius:50%; }
+.splash-b2 { position:absolute; bottom:-70px; left:-40px; width:220px; height:220px; background:rgba(255,255,255,.06); border-radius:50%; }
+.logo-row { display:flex; align-items:center; gap:14px; position:relative; z-index:1; }
+.logo-icon {
+width:58px; height:58px;
+background:rgba(255,255,255,.2);
+border:1.5px solid rgba(255,255,255,.35);
+border-radius:18px;
+display:flex; align-items:center; justify-content:center;
+font-size:30px;
+animation: float 3s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.logo-text h1 { font-family:‘Nunito’,sans-serif; font-weight:900; font-size:30px; color:#fff; line-height:1; }
+.logo-text p { color:rgba(255,255,255,.8); font-size:12px; margin-top:5px; line-height:1.5; }
+.splash-tag {
+display:inline-flex; align-items:center; gap:6px;
+background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3);
+color:rgba(255,255,255,.92); font-size:12px; font-weight:700;
+padding:6px 14px; border-radius:20px;
+margin-top:20px; position:relative; z-index:1;
+}
+.wave { line-height:0; background:linear-gradient(135deg,#0ea898,#3b9edd,#7c6cf0); }
+.wave svg { display:block; }
+
+/* LAYOUT */
+.wrap { padding: 0 16px 120px; }
+.sec-head { display:flex; align-items:center; gap:10px; margin:24px 0 10px; }
+.sec-icon { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.sec-head h2 { font-family:‘Nunito’,sans-serif; font-weight:800; font-size:16px; flex:1; }
+.sec-sub { font-size:11px; color:var(–light); margin-top:1px; }
+
+/* CARD */
+.card {
+background: #ffffff;
+border-radius: 18px;
+box-shadow: 0 2px 14px rgba(20,80,160,.10), 0 1px 4px rgba(20,80,160,.06);
+padding: 18px;
+margin-bottom: 12px;
+border: 1.5px solid #d8eaf5;
+}
+
+/* FIELDS */
+.row2 { display:flex; flex-wrap:wrap; margin:-5px; }
+.row2 > .field { flex:1 1 calc(50% - 10px); min-width:120px; margin:5px; }
+
+.field label { display:block; font-size:11px; font-weight:700; color:var(–mid); margin-bottom:5px; }
+.field label .sub { font-weight:500; color:var(–light); background:var(–bg); padding:1px 6px; border-radius:6px; font-size:10px; margin-left:4px; white-space:nowrap; }
+.input-wrap { position:relative; }
+.input-unit { position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:var(–light); pointer-events:none; }
+.field input, .field select {
+width:100%; padding:11px 30px 11px 12px;
+border:2px solid var(–border); border-radius:var(–rs);
+font-size:15px; font-family:‘Noto Sans JP’,sans-serif;
+color:var(–text); background:#fafcff; outline:none;
+-webkit-appearance:none;
+transition:border-color .18s, box-shadow .18s;
+}
+.field input:focus, .field select:focus { border-color:var(–teal); box-shadow:0 0 0 3px rgba(30,200,176,.14); background:#fff; }
+.field select { background-image:url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘11’ height=‘7’%3E%3Cpath d=‘M1 1l4.5 4.5L10 1’ stroke=’%239ab0c4’ stroke-width=‘1.5’ fill=‘none’ stroke-linecap=‘round’/%3E%3C/svg%3E”); background-repeat:no-repeat; background-position:right 10px center; }
+
+/* TOGGLE */
+.tog-btn {
+width:100%; display:flex; align-items:center; justify-content:space-between;
+padding:13px 16px; border-radius:var(–rs); border:1.5px solid transparent;
+cursor:pointer; user-select:none; font-family:‘Nunito’,sans-serif;
+font-weight:800; font-size:13px; text-align:left; transition:opacity .15s;
+}
+.tog-btn:active { opacity:.8; }
+.tog-btn .tl { display:flex; align-items:center; gap:8px; }
+.tog-arr { font-style:normal; transition:transform .28s; font-size:11px; opacity:.6; }
+.tog-arr.open { transform:rotate(180deg); }
+.tb-blue   { background:var(–blue-s);   color:#1060a0; border-color:#b0d5f0; }
+.tb-yellow { background:var(–yellow-s); color:#806000; border-color:#ffe080; }
+.tb-green  { background:var(–green-s);  color:#106040; border-color:#a0dcc0; }
+.tb-orange { background:var(–orange-s); color:#903010; border-color:#ffc090; }
+.tog-body { display:none; padding-top:12px; }
+.tog-body.open { display:block; }
+
+/* ADD BTN */
+.add-btn {
+width:100%; padding:11px; background:#fff; border:2px dashed var(–teal);
+border-radius:var(–rs); color:var(–teal-d); font-weight:700; font-size:13px;
+cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;
+margin-top:8px; transition:background .18s; font-family:‘Noto Sans JP’,sans-serif;
+}
+.add-btn:hover { background:var(–teal-s); }
+
+/* DYNAMIC ROW */
+.drow { background:#f6fafe; border:1.5px solid var(–border); border-radius:var(–rs); padding:12px 12px 8px; margin-bottom:8px; position:relative; }
+.drow .del { position:absolute; top:10px; right:10px; background:var(–red-s); color:var(–red); border:none; border-radius:8px; font-size:11px; font-weight:700; padding:4px 10px; cursor:pointer; font-family:‘Noto Sans JP’,sans-serif; }
+
+/* HINT */
+.hint { font-size:11px; color:var(–light); line-height:1.6; margin-top:8px; padding:8px 12px; background:var(–bg); border-radius:8px; border-left:3px solid var(–teal); }
+
+/* START BTN */
+.start-wrap { padding:16px 16px 36px; }
+#runBtn {
+width:100%; padding:18px;
+background:linear-gradient(135deg,#0ea898,#3b9edd);
+color:#fff; border:none; border-radius:50px;
+font-family:‘Nunito’,sans-serif; font-weight:900; font-size:19px;
+cursor:pointer; letter-spacing:.5px;
+box-shadow:0 6px 28px rgba(14,168,152,.35);
+transition:transform .14s, box-shadow .14s;
+}
+#runBtn:hover { transform:translateY(-2px); box-shadow:0 10px 36px rgba(14,168,152,.45); }
+#runBtn:active { transform:scale(.97); }
+.run-note { text-align:center; font-size:11px; color:var(–light); margin-top:8px; }
+
+/* RESULT HEADER */
+.result-splash { background:linear-gradient(135deg,#0ea898,#3b9edd,#7c6cf0); padding:20px 20px 48px; position:relative; overflow:hidden; }
+.result-splash::after { content:’’; position:absolute; bottom:-50px; right:-50px; width:180px; height:180px; background:rgba(255,255,255,.08); border-radius:50%; }
+.back-btn { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3); color:#fff; border-radius:20px; padding:7px 14px; font-size:12px; font-weight:700; cursor:pointer; margin-bottom:16px; font-family:‘Noto Sans JP’,sans-serif; }
+.result-splash h2 { font-family:‘Nunito’,sans-serif; font-weight:900; font-size:24px; color:#fff; position:relative; z-index:1; }
+.result-splash p { color:rgba(255,255,255,.78); font-size:12px; margin-top:4px; position:relative; z-index:1; }
+
+/* TODAY */
+.today-card { background:linear-gradient(135deg,#1a3560,#0d2040); border-radius:var(–r); padding:22px 20px; margin-bottom:12px; position:relative; overflow:hidden; border:1.5px solid rgba(255,255,255,.07); }
+.today-card::before { content:’’; position:absolute; top:-30px; right:-30px; width:120px; height:120px; background:rgba(30,200,176,.15); border-radius:50%; }
+.today-label { font-size:12px; color:rgba(255,255,255,.55); font-weight:600; margin-bottom:6px; }
+.today-value { font-family:‘Nunito’,sans-serif; font-weight:900; font-size:34px; color:#fff; position:relative; z-index:1; }
+.today-sub { display:flex; align-items:center; gap:8px; font-size:12px; color:rgba(255,255,255,.5); margin-top:6px; }
+.today-chip { background:rgba(30,200,176,.22); color:var(–teal); font-size:11px; font-weight:700; padding:2px 10px; border-radius:20px; }
+
+/* KPI */
+.kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.kpi { border-radius:var(–r); padding:16px 14px; text-align:center; border:1.5px solid transparent; }
+.kpi .ki { font-size:20px; margin-bottom:5px; display:block; }
+.kpi .kl { font-size:10px; font-weight:700; opacity:.7; margin-bottom:5px; }
+.kpi .kv { font-family:‘Nunito’,sans-serif; font-weight:900; font-size:22px; line-height:1; }
+.kpi .ku { font-size:11px; font-weight:700; opacity:.65; margin-top:3px; }
+.kpi.teal   { background:var(–teal-s);   color:#0a7870; border-color:#a8e8e0; }
+.kpi.blue   { background:var(–blue-s);   color:#1060a0; border-color:#b0d5f0; }
+.kpi.green  { background:var(–green-s);  color:#106040; border-color:#a0dcc0; }
+.kpi.orange { background:var(–orange-s); color:#903010; border-color:#ffc090; }
+.kpi.red    { background:var(–red-s);    color:#c03030; border-color:#ffb0b0; }
+
+/* COMMENT */
+.comment-card { background:var(–teal-s); border:1.5px solid #a8e8e0; border-radius:var(–r); padding:16px 18px; margin-bottom:12px; font-size:13px; line-height:1.85; color:#0a5048; }
+
+/* CHART */
+.chart-card { background:#fff; border-radius:18px; border:1.5px solid #d8eaf5; box-shadow:0 2px 14px rgba(20,80,160,.10); padding:18px 14px; margin-bottom:12px; }
+.chart-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.chart-title { font-family:‘Nunito’,sans-serif; font-weight:800; font-size:15px; }
+
+/* TABLE */
+.table-card { background:#fff; border-radius:18px; border:1.5px solid #d8eaf5; box-shadow:0 2px 14px rgba(20,80,160,.10); overflow:hidden; margin-bottom:12px; }
+.table-head { padding:14px 16px 10px; border-bottom:1.5px solid #d8eaf5; display:flex; align-items:center; justify-content:space-between; }
+.table-head .th-title { font-family:‘Nunito’,sans-serif; font-weight:800; font-size:15px; }
+.table-scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th { background:#edf5ff; color:#1060a0; font-weight:700; padding:9px 8px; text-align:right; white-space:nowrap; border-bottom:2px solid #cce0f5; }
+th:first-child, th:nth-child(2) { text-align:center; }
+td { padding:9px 8px; text-align:right; border-bottom:1px solid #eef4fb; }
+td:first-child { text-align:center; font-family:‘Nunito’,sans-serif; font-weight:800; color:var(–blue); }
+td:nth-child(2) { text-align:center; }
+tr:nth-child(even):not(.drow-detail) { background:#f8fcff; }
+tr:hover:not(.drow-detail) { background:var(–teal-s); }
+.clickable { cursor:pointer; color:var(–teal); }
+.drow-detail { display:none; background:#f0fbf8; }
+.drow-detail td { text-align:left; font-size:11px; line-height:1.9; color:var(–mid); padding:10px 14px; }
+
+/* MONTHLY YEAR BTNS */
+.month-year-btns { display:flex; gap:6px; padding:10px 14px; flex-wrap:wrap; border-bottom:1px solid var(–border); }
+.myb { padding:5px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; font-family:‘Noto Sans JP’,sans-serif; border:1.5px solid var(–border); background:#fff; color:var(–mid); transition:background .15s; }
+.myb.active { border-color:var(–teal); background:var(–teal-s); color:var(–teal-d); }
+
+/* BOTTOM BTNS */
+.btn-row { display:flex; gap:10px; margin-bottom:12px; }
+.btn-out { flex:1; padding:13px 10px; background:#fff; border:2px solid var(–teal); color:var(–teal-d); border-radius:50px; font-family:‘Nunito’,sans-serif; font-weight:800; font-size:13px; cursor:pointer; text-align:center; transition:background .18s; }
+.btn-out:hover { background:var(–teal-s); }
+.btn-grn { flex:1; padding:13px 10px; background:linear-gradient(135deg,#3dba8c,#2ea87a); border:none; color:#fff; border-radius:50px; font-family:‘Nunito’,sans-serif; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 4px 14px rgba(61,186,140,.28); }
+
+/* PHILO */
+.philo-btn { width:100%; padding:13px; background:linear-gradient(to bottom,#1c2f4a,#12203a); border:2px solid #bfa84c; color:#f5e6a6; border-radius:50px; font-family:‘Noto Sans JP’,sans-serif; font-weight:700; font-size:14px; cursor:pointer; letter-spacing:1px; margin-bottom:12px; }
+.philo-box { display:none; background:linear-gradient(135deg,#1c2f4a,#12203a); border-radius:var(–r); padding:30px 24px; text-align:center; color:#f5e6a6; font-size:15px; line-height:2.4; border:2px solid #bfa84c; margin-bottom:12px; }
+
+/* SAVED */
+.saved-item { background:#f8fcff; border:1.5px solid var(–border); border-radius:var(–rs); padding:13px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.saved-info { flex:1; }
+.saved-title { font-weight:700; font-size:13px; margin-bottom:2px; }
+.saved-meta { font-size:11px; color:var(–light); }
+.saved-acts { display:flex; gap:6px; }
+.saved-acts button { padding:6px 12px; border-radius:8px; border:none; font-size:11px; font-weight:700; cursor:pointer; font-family:‘Noto Sans JP’,sans-serif; }
+.load-btn { background:var(–blue-s); color:#1060a0; }
+.del-btn  { background:var(–red-s);  color:var(–red); }
+.empty-saved { text-align:center; color:var(–light); font-size:13px; padding:18px 0; }
+
+/* MODAL */
+.modal-overlay {
+display:none; position:fixed; inset:0;
+background:rgba(0,0,0,.45); z-index:200;
+align-items:center; justify-content:center;
+padding:20px;
+}
+.modal-overlay.show { display:flex; }
+.modal-box {
+background:#fff; border-radius:var(–r);
+padding:24px 20px; width:100%; max-width:380px;
+box-shadow:0 16px 48px rgba(0,0,0,.18);
+animation:fadeUp .25s ease;
+}
+.modal-box h3 { font-family:‘Nunito’,sans-serif; font-weight:800; font-size:18px; margin-bottom:6px; }
+.modal-box p  { font-size:13px; color:var(–mid); margin-bottom:16px; }
+.modal-input {
+width:100%; padding:12px 14px; border:2px solid var(–border);
+border-radius:var(–rs); font-size:15px;
+font-family:‘Noto Sans JP’,sans-serif; outline:none;
+transition:border-color .18s;
+margin-bottom:14px;
+}
+.modal-input:focus { border-color:var(–teal); }
+.modal-btns { display:flex; gap:10px; }
+.modal-cancel { flex:1; padding:12px; background:#fff; border:2px solid var(–border); border-radius:50px; font-family:‘Nunito’,sans-serif; font-weight:800; font-size:14px; cursor:pointer; color:var(–mid); }
+.modal-ok     { flex:2; padding:12px; background:linear-gradient(135deg,#0ea898,#3b9edd); border:none; border-radius:50px; font-family:‘Nunito’,sans-serif; font-weight:800; font-size:14px; cursor:pointer; color:#fff; }
+
+/* ADVICE CARDS */
+.advice-section { margin-bottom:12px; }
+.advice-title { font-family:‘Nunito’,sans-serif; font-weight:800; font-size:15px; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.advice-card {
+border-radius:var(–r); padding:16px 18px; margin-bottom:10px;
+border:1.5px solid transparent; position:relative;
+}
+.advice-card.affirm  { background:linear-gradient(135deg,#e4faf7,#d4f5f0); border-color:#a0e8dc; }
+.advice-card.invest  { background:linear-gradient(135deg,#e4f5ee,#d4eee4); border-color:#a0dcc0; }
+.advice-card.prepay  { background:linear-gradient(135deg,#e6f3fd,#d6eaf8); border-color:#a8d4f0; }
+.advice-card .ac-head { font-weight:700; font-size:13px; margin-bottom:6px; }
+.advice-card .ac-body { font-size:13px; line-height:1.75; }
+.advice-card .ac-num  { font-family:‘Nunito’,sans-serif; font-weight:900; font-size:20px; }
+
+/* CAR STATUS BTN */
+.car-status-btn { flex:1; padding:10px 8px; border-radius:12px; border:1.5px solid #d8eaf5; background:#fff; color:#5a7a96; font-size:12px; font-weight:700; cursor:pointer; font-family:‘Noto Sans JP’,sans-serif; transition:background .15s; text-align:center; }
+.car-status-btn.active { background:#f0eeff; border-color:#c0b0f0; color:#5040c0; }
+
+/* CAR CYCLE BTN */
+.car-cycle-btn { padding:8px 14px; border-radius:20px; border:1.5px solid #d8eaf5; background:#fff; color:#5a7a96; font-size:13px; font-weight:700; cursor:pointer; font-family:‘Noto Sans JP’,sans-serif; transition:background .15s; }
+.car-cycle-btn.active { background:#f0eeff; border-color:#c0b0f0; color:#5040c0; }
+
+/* EDU COURSE BTN */
+.edu-course-btn { display:flex; align-items:center; gap:6px; padding:10px 12px; background:#f8fcff; border:1.5px solid #d8eaf5; border-radius:10px; font-size:12px; font-weight:700; color:#5a7a96; cursor:pointer; transition:background .15s; }
+.edu-course-btn:has(input:checked) { background:#e4f5ee; border-color:#a0dcc0; color:#106040; }
+
+/* TOOL BTN */
+.tool-btn { width:100%; display:flex; align-items:center; gap:12px; padding:14px 16px; border:1.5px solid; border-radius:14px; cursor:pointer; text-align:left; transition:opacity .15s; }
+.tool-btn:active { opacity:.8; }
+
+/* FURUSATO */
+.furu-field { margin-bottom:12px; }
+.furu-field label { display:block; font-size:12px; font-weight:700; color:#5a7a96; margin-bottom:5px; }
+.furu-row2 { display:flex; gap:10px; margin-bottom:0; }
+.furu-row2 .furu-field { flex:1; }
+.furu-result-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.furu-kpi { border-radius:14px; padding:14px 12px; text-align:center; border:1.5px solid transparent; }
+.furu-kpi .fk-label { font-size:10px; font-weight:700; opacity:.75; margin-bottom:5px; }
+.furu-kpi .fk-value { font-family:‘Nunito’,sans-serif; font-weight:900; font-size:18px; line-height:1.1; }
+.furu-kpi .fk-unit { font-size:10px; font-weight:700; opacity:.65; margin-top:2px; }
+.furu-kpi.orange { background:#fff1e6; color:#903010; border-color:#ffc090; }
+.furu-kpi.teal   { background:#e4faf7; color:#0a7870; border-color:#a8e8e0; }
+.furu-kpi.blue   { background:#e6f3fd; color:#1060a0; border-color:#b0d5f0; }
+.furu-kpi.green  { background:#e4f5ee; color:#106040; border-color:#a0dcc0; }
+.furu-kpi.red    { background:#fff0f0; color:#c03030; border-color:#ffb0b0; }
+
+/* EXPENSE DETAIL */
+.exp-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:10px; }
+.exp-row label { font-size:12px; font-weight:700; color:#5a7a96; flex:1; }
+.exp-sub { font-size:10px; font-weight:500; color:#9ab0c4; display:block; margin-top:1px; }
+.exp-wrap { position:relative; width:130px; flex-shrink:0; }
+.exp-wrap input { width:100%; padding:9px 30px 9px 10px; border:2px solid #d8eaf5; border-radius:10px; font-size:14px; font-family:‘Noto Sans JP’,sans-serif; color:#1a2a3a; background:#fafcff; outline:none; -webkit-appearance:none; text-align:right; }
+.exp-wrap input:focus { border-color:#1ec8b0; box-shadow:0 0 0 3px rgba(30,200,176,.14); }
+.exp-unit { position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:11px; font-weight:700; color:#9ab0c4; pointer-events:none; }
+
+/* NAV */
+.bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:rgba(255,255,255,.96); border-top:1.5px solid #d8eaf5; backdrop-filter:blur(12px); display:flex; z-index:100; padding-bottom:env(safe-area-inset-bottom,0px); box-shadow:0 -4px 20px rgba(20,80,160,.08); }
+.bottom-nav.show { display:flex; }
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; padding:10px 0 8px; cursor:pointer; font-size:10px; font-weight:700; color:var(–light); gap:3px; border:none; background:transparent; transition:color .18s; font-family:‘Noto Sans JP’,sans-serif; }
+.nav-icon { font-size:20px; }
+.nav-item.active { color:var(–teal-d); }
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+</head>
+<body>
+
+<!-- INPUT PAGE -->
+
+<div class="page active" id="page-input">
+  <div class="splash">
+    <div class="splash-b1"></div>
+    <div class="splash-b2"></div>
+    <div class="logo-row">
+      <div class="logo-icon">&#127939;</div>
+      <div class="logo-text">
+        <h1>LIFE Runner</h1>
+        <p>人生の資産を最適化<br>安心を見える化する</p>
+      </div>
+    </div>
+    <div class="splash-tag">&#10024; 3分で診断スタート</div>
+  </div>
+  <div class="wave">
+    <svg viewBox="0 0 480 32" preserveAspectRatio="none" height="32" width="100%">
+      <path d="M0,0 C120,32 360,0 480,22 L480,0 Z" fill="#f2f7fc"/>
+    </svg>
+  </div>
+
+  <div class="wrap">
+
+```
+<div class="sec-head">
+  <div class="sec-icon" style="background:var(--purple-s)">&#128100;</div>
+  <div><h2>基本情報</h2><div class="sec-sub">現在の年齢とローン開始年齢</div></div>
+</div>
+<div class="card">
+  <div class="row2">
+    <div class="field">
+      <label>現在の年齢</label>
+      <div class="input-wrap"><input type="number" id="startAge" value="35" inputmode="decimal"><span class="input-unit">歳</span></div>
+    </div>
+    <div class="field">
+      <label>ローン開始年齢</label>
+      <div class="input-wrap"><input type="number" id="loanStartAge" value="30" inputmode="decimal"><span class="input-unit">歳</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head">
+  <div class="sec-icon" style="background:var(--teal-s)">&#128176;</div>
+  <div><h2>収入</h2><div class="sec-sub">税引き後の手取り金額を入力</div></div>
+</div>
+<div class="card">
+  <div class="row2" style="margin-bottom:10px">
+    <div class="field">
+      <label>月手取り <span class="sub">税引き後</span></label>
+      <div class="input-wrap"><input type="number" id="income" value="50" inputmode="decimal"><span class="input-unit">万円</span></div>
+    </div>
+    <div class="field">
+      <label>現在の貯蓄</label>
+      <div class="input-wrap"><input type="number" id="savings" value="100" inputmode="decimal"><span class="input-unit">万円</span></div>
+    </div>
+  </div>
+  <div class="row2" style="margin-bottom:10px">
+    <div class="field">
+      <label>ボーナス回数</label>
+      <div class="input-wrap"><input type="number" id="bonusTimes" value="2" inputmode="decimal"><span class="input-unit">回/年</span></div>
+    </div>
+    <div class="field">
+      <label>ボーナス手取り <span class="sub">1回分</span></label>
+      <div class="input-wrap"><input type="number" id="bonusAmount" value="50" inputmode="decimal"><span class="input-unit">万円</span></div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>防衛資金 <span class="sub">常時キープ</span></label>
+      <div class="input-wrap"><input type="number" id="emergencyTarget" value="180" inputmode="decimal"><span class="input-unit">万円</span></div>
+    </div>
+    <div class="field"></div>
+  </div>
+</div>
+
+<div class="sec-head">
+  <div class="sec-icon" style="background:var(--orange-s)">&#128722;</div>
+  <div><h2>支出</h2><div class="sec-sub">毎月の生活費合計</div></div>
+</div>
+<div class="card">
+  <div class="field">
+    <label>月の生活費合計 <span class="sub">食費・光熱費など</span></label>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="input-wrap" style="flex:1"><input type="number" id="expenses" value="30" inputmode="decimal"><span class="input-unit">万円</span></div>
+      <button onclick="openExpenseModal()" style="white-space:nowrap;padding:11px 14px;background:linear-gradient(135deg,#0ea898,#3b9edd);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Noto Sans JP',sans-serif;flex-shrink:0">詳細入力</button>
+    </div>
+  </div>
+  <div class="hint">住居費はローン設定に含めます。食費・光熱費・通信費・保険料など毎月かかる費用の合計を入力してください。</div>
+</div>
+
+<div class="sec-head">
+  <div class="sec-icon" style="background:var(--green-s)">&#128200;</div>
+  <div><h2>投資</h2><div class="sec-sub">NISAや積立投資など</div></div>
+</div>
+<div class="card">
+  <div class="row2">
+    <div class="field">
+      <label>毎月の投資額</label>
+      <div class="input-wrap"><input type="number" id="investment" value="5" inputmode="decimal"><span class="input-unit">万円</span></div>
+    </div>
+    <div class="field">
+      <label>想定利回り <span class="sub">年率</span></label>
+      <div class="input-wrap"><input type="number" id="investmentReturn" value="5" inputmode="decimal"><span class="input-unit">%</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head">
+  <div class="sec-icon" style="background:var(--blue-s)">&#127968;</div>
+  <div><h2>住宅ローン</h2><div class="sec-sub">ない場合はスキップOK</div></div>
+</div>
+<div class="card">
+  <button class="tog-btn tb-blue" onclick="tog('loanBody',this)">
+    <span class="tl">&#127968; ローンを設定する</span>
+    <i class="tog-arr">&#9660;</i>
+  </button>
+  <div class="tog-body" id="loanBody">
+    <div class="row2" style="margin-top:12px;margin-bottom:10px">
+      <div class="field">
+        <label>借入額</label>
+        <div class="input-wrap"><input type="number" id="loanAmount" value="3200" inputmode="decimal"><span class="input-unit">万円</span></div>
+      </div>
+      <div class="field">
+        <label>金利</label>
+        <div class="input-wrap"><input type="number" id="interestRate" value="0.95" step="0.01" inputmode="decimal"><span class="input-unit">%</span></div>
+      </div>
+    </div>
+    <div class="row2" style="margin-bottom:10px">
+      <div class="field">
+        <label>計算方式</label>
+        <select id="repaymentType">
+          <option value="equal">元利均等（毎月同額）</option>
+          <option value="principal">元金均等（最初が高め）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>繰上げ後の扱い</label>
+        <select id="recalcOption">
+          <option value="no">期間短縮</option>
+          <option value="reduce">月額を減らす</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2" style="margin-bottom:10px">
+      <div class="field">
+        <label>返済期間</label>
+        <div class="input-wrap"><input type="number" id="loanYears" value="35" inputmode="decimal"><span class="input-unit">年</span></div>
+      </div>
+      <div class="field">
+        <label>ボーナス返済 <span class="sub">1回あたり</span></label>
+        <div class="input-wrap"><input type="number" id="bonusRepay" value="0" inputmode="decimal"><span class="input-unit">万円</span></div>
+      </div>
+    </div>
+    <button class="tog-btn tb-yellow" onclick="tog('rateBody',this)" style="margin-bottom:6px">
+      <span class="tl">&#128202; 途中で金利が変わる予定がある</span>
+      <i class="tog-arr">&#9660;</i>
+    </button>
+    <div class="tog-body" id="rateBody">
+      <div id="rateContainer"></div>
+      <button class="add-btn" onclick="addRate()">＋ 金利変動を追加</button>
+    </div>
+    <button class="tog-btn tb-green" onclick="tog('prepayBody',this)" style="margin-top:4px">
+      <span class="tl">&#128168; 繰上げ返済の予定がある</span>
+      <i class="tog-arr">&#9660;</i>
+    </button>
+    <div class="tog-body" id="prepayBody">
+      <div id="prepayContainer"></div>
+      <button class="add-btn" onclick="addPrepay()">＋ 繰上げ返済を追加</button>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head">
+  <div class="sec-icon" style="background:var(--yellow-s)">&#127881;</div>
+  <div><h2>ライフイベント</h2><div class="sec-sub">収入・支出が変わる予定を登録</div></div>
+</div>
+<div class="card">
+  <button class="tog-btn tb-orange" onclick="tog('eventBody',this)">
+    <span class="tl">&#127881; イベントを追加する</span>
+    <i class="tog-arr">&#9660;</i>
+  </button>
+  <div class="tog-body" id="eventBody">
+    <div class="hint" style="margin-bottom:10px">例：子ども誕生で支出+5万、転職で収入が45万に変わる、車購入で300万の一時支出</div>
+    <div id="eventList"></div>
+    <button class="add-btn" onclick="addEvent()" style="border-color:var(--orange);color:#903010">＋ イベントを追加</button>
+  </div>
+</div>
+
+<p style="text-align:center;color:var(--light);font-size:12px;margin-bottom:4px">
+  ※ 初期設定のままでもシミュレーションできます
+</p>
+```
+
+  </div>
+
+  <div class="start-wrap">
+    <button id="runBtn">診断スタート →</button>
+    <p class="run-note">※ 入力内容はブラウザに保存されません</p>
+  </div>
+</div>
+
+<!-- RESULT PAGE -->
+
+<div class="page" id="page-result">
+  <div class="result-splash">
+    <button class="back-btn" onclick="goBack()">← 入力に戻る</button>
+    <h2>&#128202; 診断結果</h2>
+    <p id="result-sub"></p>
+  </div>
+  <div class="wave" style="background:linear-gradient(135deg,#0ea898,#3b9edd,#7c6cf0)">
+    <svg viewBox="0 0 480 32" preserveAspectRatio="none" height="32" width="100%">
+      <path d="M0,0 C120,32 360,0 480,22 L480,0 Z" fill="#f2f7fc"/>
+    </svg>
+  </div>
+
+  <div class="wrap" style="padding-top:4px">
+    <div class="today-card" id="todayCard"></div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="comment-card" id="commentCard"></div>
+    <div style="font-size:11px;color:#888;line-height:1.7;margin:4px 2px 0;">※計算の前提：投資の利回りは年率÷12で毎月複利計算しています。税金・社会保険料の変動、インフレ、物価上昇は考慮していません。将来の収入・支出は入力値のまま一定として計算する概算シミュレーションです。</div>
+
+```
+<div class="chart-card">
+  <div class="chart-top"><div class="chart-title">&#128200; 資産推移グラフ</div></div>
+  <canvas id="assetChart" height="220"></canvas>
+</div>
+
+<!-- 年別テーブル -->
+<div class="table-card">
+  <div class="table-head">
+    <span class="th-title">&#128203; 年別詳細</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="tableRange" style="font-size:11px;color:var(--light);font-weight:500"></span>
+      <button id="monthlyToggleBtn" onclick="toggleMonthly()" style="background:var(--teal-s);border:1.5px solid var(--teal);color:var(--teal-d);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Noto Sans JP',sans-serif">&#128197; 月次</button>
+    </div>
+  </div>
+  <div class="table-scroll" id="tableContainer"></div>
+</div>
+
+<!-- 月次テーブル -->
+<div class="table-card" id="monthlyCard" style="display:none">
+  <div class="table-head">
+    <span class="th-title">&#128197; 月次詳細</span>
+    <span id="monthlyRange" style="font-size:11px;color:var(--light);font-weight:500"></span>
+  </div>
+  <div class="month-year-btns" id="monthlyYearBtns"></div>
+  <div class="table-scroll" id="monthlyContainer"></div>
+</div>
+
+<div class="btn-row">
+  <button class="btn-out" id="next5Btn">&#128197; 次の5年</button>
+  <button class="btn-grn" id="saveBtn">&#128190; 保存する</button>
+</div>
+
+<!-- アドバイスセクション -->
+<div class="advice-section" id="adviceSection" style="display:none">
+  <div class="advice-title">&#129504; あなたへのアドバイス</div>
+  <div id="adviceCards"></div>
+</div>
+
+
+<!-- 補助計算ツール -->
+<div class="sec-head" style="margin-top:8px">
+  <div class="sec-icon" style="background:#fff1e6">&#128736;</div>
+  <div><h2>補助計算ツール</h2><div class="sec-sub">計算結果をシミュレーションに反映できます</div></div>
+</div>
+<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px" id="toolsCard">
+  <button onclick="openFurusatoModal()" class="tool-btn" style="background:linear-gradient(135deg,#fff1e6,#ffe8d6);border-color:#ffc090">
+    <span style="font-size:22px">&#127873;</span>
+    <div style="flex:1">
+      <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#903010">ふるさと納税シミュレーター</div>
+      <div style="font-size:11px;color:#b06040;margin-top:2px">寄付上限額・あと使える額を確認</div>
+    </div>
+    <span style="color:#ffc090;font-size:14px">&#9654;</span>
+  </button>
+  <button onclick="openNenkinModal()" class="tool-btn" style="background:linear-gradient(135deg,#e6f3fd,#d6eaf8);border-color:#b0d5f0">
+    <span style="font-size:22px">&#128188;</span>
+    <div style="flex:1">
+      <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#1060a0">年金受取額シミュレーター</div>
+      <div style="font-size:11px;color:#3070b0;margin-top:2px">職業・年収から受給額の目安を確認</div>
+    </div>
+    <span style="color:#b0d5f0;font-size:14px">&#9654;</span>
+  </button>
+  <button onclick="openCarModal()" class="tool-btn" style="background:linear-gradient(135deg,#f0eeff,#e8e4fc);border-color:#c0b0f0">
+    <span style="font-size:22px">&#128664;</span>
+    <div style="flex:1">
+      <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#5040c0">車購入シミュレーター</div>
+      <div style="font-size:11px;color:#6050d0;margin-top:2px">購入・維持費をイベントに反映</div>
+    </div>
+    <span style="color:#c0b0f0;font-size:14px">&#9654;</span>
+  </button>
+  <button onclick="openEduModal()" class="tool-btn" style="background:linear-gradient(135deg,#e4f5ee,#d4f0e4);border-color:#a0dcc0">
+    <span style="font-size:22px">&#127979;</span>
+    <div style="flex:1">
+      <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#106040">教育費シミュレーター</div>
+      <div style="font-size:11px;color:#207050;margin-top:2px">進学コースごとの費用をイベントに反映</div>
+    </div>
+    <span style="color:#a0dcc0;font-size:14px">&#9654;</span>
+  </button>
+</div>
+
+
+<div class="sec-head" style="margin-top:8px">
+  <div class="sec-icon" style="background:var(--blue-s)">&#128193;</div>
+  <div><h2>保存済みシミュレーション</h2></div>
+</div>
+<div class="card"><div id="savedList"></div></div>
+```
+
+  </div>
+</div>
+
+<!-- 補助ツール一覧モーダル -->
+
+<div class="modal-overlay" id="toolsModal">
+  <div class="modal-box" style="padding:22px 20px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <span style="font-size:26px">&#128736;</span>
+      <h3 style="margin:0">補助計算ツール</h3>
+    </div>
+    <p style="margin-bottom:16px">使いたいツールを選んでください</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button onclick="closeToolsModal();openFurusatoModal()" class="tool-btn" style="background:linear-gradient(135deg,#fff1e6,#ffe8d6);border-color:#ffc090">
+        <span style="font-size:22px">&#127873;</span>
+        <div style="flex:1"><div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#903010">ふるさと納税</div><div style="font-size:11px;color:#b06040;margin-top:2px">参考確認</div></div>
+        <span style="color:#ffc090;font-size:14px">&#9654;</span>
+      </button>
+      <button onclick="closeToolsModal();openNenkinModal()" class="tool-btn" style="background:linear-gradient(135deg,#e6f3fd,#d6eaf8);border-color:#b0d5f0">
+        <span style="font-size:22px">&#128188;</span>
+        <div style="flex:1"><div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#1060a0">年金受取額</div><div style="font-size:11px;color:#3070b0;margin-top:2px">参考確認</div></div>
+        <span style="color:#b0d5f0;font-size:14px">&#9654;</span>
+      </button>
+      <button onclick="closeToolsModal();openCarModal()" class="tool-btn" style="background:linear-gradient(135deg,#f0eeff,#e8e4fc);border-color:#c0b0f0">
+        <span style="font-size:22px">&#128664;</span>
+        <div style="flex:1"><div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#5040c0">車購入</div><div style="font-size:11px;color:#6050d0;margin-top:2px">イベントに反映</div></div>
+        <span style="color:#c0b0f0;font-size:14px">&#9654;</span>
+      </button>
+      <button onclick="closeToolsModal();openEduModal()" class="tool-btn" style="background:linear-gradient(135deg,#e4f5ee,#d4f0e4);border-color:#a0dcc0">
+        <span style="font-size:22px">&#127979;</span>
+        <div style="flex:1"><div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:#106040">教育費</div><div style="font-size:11px;color:#207050;margin-top:2px">イベントに反映</div></div>
+        <span style="color:#a0dcc0;font-size:14px">&#9654;</span>
+      </button>
+    </div>
+    <button onclick="closeToolsModal()" style="width:100%;margin-top:16px;padding:12px;background:#fff;border:2px solid #d8eaf5;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;color:#9ab0c4">閉じる</button>
+  </div>
+</div>
+
+<!-- 車購入モーダル -->
+
+<div class="modal-overlay" id="carModal">
+  <div class="modal-box" style="max-height:92vh;overflow-y:auto;padding:22px 20px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <span style="font-size:26px">&#128664;</span>
+      <h3 style="margin:0">カーライフ総コスト計算機</h3>
+    </div>
+    <p style="margin-bottom:14px">車に生涯いくら使うか把握しましょう</p>
+
+```
+<!-- 現在の状況 -->
+<div style="font-size:11px;font-weight:800;color:#5040c0;background:#f0eeff;padding:6px 12px;border-radius:8px;margin-bottom:12px;letter-spacing:.5px">&#128100; 現在の状況</div>
+<div style="display:flex;gap:8px;margin-bottom:12px">
+  <button class="car-status-btn active" id="car_status_none" onclick="setCarStatus('none',this)">&#128664; 車なし</button>
+  <button class="car-status-btn" id="car_status_have" onclick="setCarStatus('have',this)">&#128260; 今の車を売って買い替え</button>
+</div>
+<div class="furu-field" id="car_current_sell_wrap" style="display:none">
+  <label>今の車の売却・下取り額</label>
+  <div class="exp-wrap"><input type="number" id="car_current_sell" value="50" inputmode="decimal" oninput="calcCar()"><span class="exp-unit">万円</span></div>
+</div>
+
+<!-- 購入計画 -->
+<div style="font-size:11px;font-weight:800;color:#1060a0;background:#e6f3fd;padding:6px 12px;border-radius:8px;margin:4px 0 12px;letter-spacing:.5px">&#127381; 購入計画</div>
+<div class="furu-row2">
+  <div class="furu-field">
+    <label>現在の年齢</label>
+    <div class="exp-wrap"><input type="number" id="car_currentage" value="35" inputmode="decimal" oninput="calcCar()"><span class="exp-unit">歳</span></div>
+  </div>
+  <div class="furu-field">
+    <label>車を手放す年齢</label>
+    <div class="exp-wrap"><input type="number" id="car_endage" value="70" inputmode="decimal" oninput="calcCar()"><span class="exp-unit">歳</span></div>
+  </div>
+</div>
+<div class="furu-row2">
+  <div class="furu-field">
+    <label>車両価格 <span style="font-size:10px;color:#9ab0c4">1台あたり</span></label>
+    <div class="exp-wrap"><input type="number" id="car_price" value="300" inputmode="decimal" oninput="calcCar()"><span class="exp-unit">万円</span></div>
+  </div>
+  <div class="furu-field">
+    <label>乗り換え時の売却額</label>
+    <div class="exp-wrap"><input type="number" id="car_trade" value="80" inputmode="decimal" oninput="calcCar()"><span class="exp-unit">万円</span></div>
+  </div>
+</div>
+<div class="furu-field">
+  <label>乗り換えサイクル</label>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+    <button class="car-cycle-btn active" onclick="setCycle(3,this)">3年</button>
+    <button class="car-cycle-btn" onclick="setCycle(5,this)">5年</button>
+    <button class="car-cycle-btn" onclick="setCycle(7,this)">7年</button>
+    <button class="car-cycle-btn" onclick="setCycle(10,this)">10年</button>
+    <button class="car-cycle-btn" onclick="setCycle(0,this)">自由入力</button>
+  </div>
+  <div id="car_cycle_custom" style="display:none;margin-top:8px">
+    <div class="exp-wrap"><input type="number" id="car_cycle_input" value="3" inputmode="decimal" oninput="calcCar()"><span class="exp-unit">年ごと</span></div>
+  </div>
+</div>
+<div class="furu-row2" style="margin-top:4px">
+  <div class="furu-field">
+    <label>月維持費 <span style="font-size:10px;color:#9ab0c4">駐車場・保険・ガソリン等</span></label>
+    <div class="exp-wrap"><input type="number" id="car_monthly" value="3" inputmode="decimal" oninput="calcCar()"><span class="exp-unit">万円</span></div>
+  </div>
+  <div class="furu-field">
+    <label>自動車税 <span style="font-size:10px;color:#9ab0c4">年額</span></label>
+    <div class="exp-wrap"><input type="number" id="car_tax" value="3" inputmode="decimal" oninput="calcCar()"><span class="exp-unit">万円</span></div>
+  </div>
+</div>
+
+<div id="carResult" style="margin-top:16px"></div>
+
+<div style="margin-top:16px;display:flex;gap:8px">
+  <button onclick="closeCarModal()" style="flex:1;padding:12px;background:#fff;border:2px solid #d8eaf5;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;color:#9ab0c4">閉じる</button>
+  <button onclick="applyCar()" style="flex:2;padding:12px;background:linear-gradient(135deg,#7c6cf0,#5040c0);border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;color:#fff">&#10003; イベントに反映</button>
+</div>
+<div style="margin-top:8px;font-size:10px;color:#9ab0c4;text-align:center">※ 購入費は臨時支出、維持費は支出増加としてライフイベントに追加されます</div>
+```
+
+  </div>
+</div>
+
+<!-- 教育費モーダル -->
+
+<div class="modal-overlay" id="eduModal">
+  <div class="modal-box" style="max-height:92vh;overflow-y:auto;padding:22px 20px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <span style="font-size:26px">&#127979;</span>
+      <h3 style="margin:0">教育費シミュレーター</h3>
+    </div>
+    <p style="margin-bottom:14px">子どもの進学コースから教育費をイベントに追加します</p>
+    <div style="background:#fff8e6;border:1.5px solid #ffe080;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:11px;color:#806000;line-height:1.6">
+      &#128218; 文部科学省「子供の学習費調査（令和5年度）」をもとにした概算値です。<br>
+      授業料・学用品・給食費に加え、<b>塾代・習い事・スポーツ活動なども含む</b>平均的な金額です。
+    </div>
+
+```
+<div class="furu-field">
+  <label>親の現在年齢</label>
+  <div class="exp-wrap" style="width:140px"><input type="number" id="edu_parentage" value="35" inputmode="decimal" oninput="calcEdu()"><span class="exp-unit">歳</span></div>
+</div>
+
+<div id="edu_children_list" style="margin-top:12px"></div>
+
+<button onclick="addChild()" style="width:100%;padding:11px;background:#fff;border:2px dashed #a0dcc0;border-radius:12px;color:#106040;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;font-family:'Noto Sans JP',sans-serif">
+  ＋ 子どもを追加
+</button>
+
+<div id="eduResult" style="margin-top:16px"></div>
+<div id="eduEvents" style="margin-top:10px;background:#e4f5ee;border-radius:12px;padding:12px 14px;font-size:12px;color:#106040;line-height:1.8;display:none"></div>
+
+<div style="margin-top:16px;display:flex;gap:8px">
+  <button onclick="closeEduModal()" style="flex:1;padding:12px;background:#fff;border:2px solid #d8eaf5;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;color:#9ab0c4">閉じる</button>
+  <button onclick="applyEdu()" style="flex:2;padding:12px;background:linear-gradient(135deg,#3dba8c,#2ea87a);border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;color:#fff">&#10003; イベントに反映</button>
+</div>
+<div style="margin-top:8px;font-size:10px;color:#9ab0c4;text-align:center">※ 各段階の年間費用が支出増加としてイベントに追加されます</div>
+```
+
+  </div>
+</div>
+
+<!-- 年金シミュレーターモーダル -->
+
+<div class="modal-overlay" id="nenkinModal">
+  <div class="modal-box" style="max-height:92vh;overflow-y:auto;padding:22px 20px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <span style="font-size:26px">&#128188;</span>
+      <h3 style="margin:0">年金受取額シミュレーター</h3>
+    </div>
+    <p style="margin-bottom:16px">職業・年収から年金受取額を概算します</p>
+
+```
+<div class="furu-field">
+  <label>職業・雇用形態</label>
+  <select id="nk_job" onchange="calcNenkin()" style="width:100%;padding:11px 12px;border:2px solid #d8eaf5;border-radius:10px;font-size:14px;font-family:'Noto Sans JP',sans-serif;outline:none;-webkit-appearance:none;background:#fafcff;color:#1a2a3a">
+    <option value="company">会社員（厚生年金あり）</option>
+    <option value="civil">公務員（共済年金→厚生年金）</option>
+    <option value="part">パート・アルバイト（週20h以上・社保加入）</option>
+    <option value="part_small">パート・アルバイト（社保未加入）</option>
+    <option value="self">自営業・フリーランス</option>
+    <option value="housewife">専業主婦（夫）・第3号被保険者</option>
+  </select>
+</div>
+
+<div class="furu-row2">
+  <div class="furu-field">
+    <label>平均年収</label>
+    <div class="exp-wrap"><input type="number" id="nk_income" value="500" inputmode="decimal" oninput="calcNenkin()"><span class="exp-unit">万円</span></div>
+  </div>
+  <div class="furu-field">
+    <label>加入年数 <span style="font-size:10px;color:#9ab0c4">目安</span></label>
+    <div class="exp-wrap"><input type="number" id="nk_years" value="40" min="1" max="45" inputmode="decimal" oninput="calcNenkin()"><span class="exp-unit">年</span></div>
+  </div>
+</div>
+
+<div class="furu-row2">
+  <div class="furu-field">
+    <label>受給開始年齢</label>
+    <select id="nk_start" onchange="calcNenkin()" style="width:100%;padding:11px 12px;border:2px solid #d8eaf5;border-radius:10px;font-size:14px;font-family:'Noto Sans JP',sans-serif;outline:none;-webkit-appearance:none;background:#fafcff;color:#1a2a3a">
+      <option value="60">60歳（繰上げ・減額）</option>
+      <option value="61">61歳（繰上げ・減額）</option>
+      <option value="62">62歳（繰上げ・減額）</option>
+      <option value="63">63歳（繰上げ・減額）</option>
+      <option value="64">64歳（繰上げ・減額）</option>
+      <option value="65" selected>65歳（標準）</option>
+      <option value="66">66歳（繰下げ・増額）</option>
+      <option value="67">67歳（繰下げ・増額）</option>
+      <option value="68">68歳（繰下げ・増額）</option>
+      <option value="69">69歳（繰下げ・増額）</option>
+      <option value="70">70歳（繰下げ・増額）</option>
+      <option value="71">71歳（繰下げ・増額）</option>
+      <option value="72">72歳（繰下げ・増額）</option>
+      <option value="73">73歳（繰下げ・増額）</option>
+      <option value="74">74歳（繰下げ・増額）</option>
+      <option value="75">75歳（繰下げ・最大増額）</option>
+    </select>
+  </div>
+  <div class="furu-field">
+    <label>配偶者の年金</label>
+    <select id="nk_spouse" onchange="calcNenkin()" style="width:100%;padding:11px 12px;border:2px solid #d8eaf5;border-radius:10px;font-size:14px;font-family:'Noto Sans JP',sans-serif;outline:none;-webkit-appearance:none;background:#fafcff;color:#1a2a3a">
+      <option value="0">なし／別途計算</option>
+      <option value="housewife">配偶者が第3号（専業主婦夫）</option>
+      <option value="company">配偶者も会社員</option>
+    </select>
+  </div>
+</div>
+
+<!-- 結果 -->
+<div id="nenkinResult" style="margin-top:16px"></div>
+<div id="nenkinNote" style="margin-top:8px;font-size:11px;color:#9ab0c4;line-height:1.6;background:#f8fcff;border-radius:10px;padding:10px 12px"></div>
+
+<div style="margin-top:16px">
+  <button onclick="closeNenkinModal()" style="width:100%;padding:13px;background:linear-gradient(135deg,#0ea898,#3b9edd);border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;color:#fff">閉じる</button>
+</div>
+<div style="margin-top:8px;font-size:10px;color:#9ab0c4;text-align:center">※ 概算です。実際の受給額はねんきん定期便等でご確認ください。</div>
+```
+
+  </div>
+</div>
+
+<!-- ふるさと納税モーダル -->
+
+<div class="modal-overlay" id="furusatoModal">
+  <div class="modal-box" style="max-height:92vh;overflow-y:auto;padding:22px 20px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <span style="font-size:26px">&#127873;</span>
+      <h3 style="margin:0">ふるさと納税シミュレーター</h3>
+    </div>
+    <p style="margin-bottom:16px">年収や家族構成から寄付上限額の目安を計算します</p>
+
+```
+<!-- 入力 -->
+<div class="furu-field">
+  <label>年収</label>
+  <div class="exp-wrap" style="width:100%"><input type="number" id="furu_income" value="500" inputmode="decimal" oninput="calcFurusato()"><span class="exp-unit">万円</span></div>
+</div>
+<div class="furu-row2">
+  <div class="furu-field">
+    <label>配偶者</label>
+    <select id="furu_spouse" onchange="calcFurusato()" style="width:100%;padding:10px 12px;border:2px solid #d8eaf5;border-radius:10px;font-size:14px;font-family:'Noto Sans JP',sans-serif;outline:none;-webkit-appearance:none;background:#fafcff">
+      <option value="0">なし</option>
+      <option value="1">あり</option>
+    </select>
+  </div>
+  <div class="furu-field">
+    <label>扶養家族</label>
+    <div class="exp-wrap"><input type="number" id="furu_dependents" value="0" min="0" inputmode="decimal" oninput="calcFurusato()"><span class="exp-unit">人</span></div>
+  </div>
+</div>
+<div class="furu-row2">
+  <div class="furu-field">
+    <label>住宅ローン控除</label>
+    <select id="furu_mortgage" onchange="calcFurusato()" style="width:100%;padding:10px 12px;border:2px solid #d8eaf5;border-radius:10px;font-size:14px;font-family:'Noto Sans JP',sans-serif;outline:none;-webkit-appearance:none;background:#fafcff">
+      <option value="0">なし</option>
+      <option value="1">あり</option>
+    </select>
+  </div>
+  <div class="furu-field">
+    <label>iDeCo掛金</label>
+    <div class="exp-wrap"><input type="number" id="furu_ideco" value="0" inputmode="decimal" oninput="calcFurusato()"><span class="exp-unit">円/月</span></div>
+  </div>
+</div>
+<div class="furu-field">
+  <label>今年すでに寄付した額</label>
+  <div class="exp-wrap" style="width:100%"><input type="number" id="furu_done" value="0" inputmode="decimal" oninput="calcFurusato()"><span class="exp-unit">円</span></div>
+</div>
+
+<!-- 結果 -->
+<div id="furusatoResult" style="margin-top:16px"></div>
+
+<!-- 住宅ローン警告 -->
+<div id="furusatoWarn" style="display:none;background:#fff1e6;border:1.5px solid #ffc090;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:12px;color:#903010;line-height:1.6">
+  &#9888; 住宅ローン控除適用中のため、所得税の残額が少なくなりがちです。控えめな寄付をおすすめします。
+</div>
+
+<div style="margin-top:16px;display:flex;gap:8px">
+  <button onclick="resetFurusato()" style="flex:1;padding:12px;background:#fff;border:2px solid #d8eaf5;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;color:#9ab0c4">リセット</button>
+  <button onclick="closeFurusatoModal()" style="flex:2;padding:12px;background:linear-gradient(135deg,#0ea898,#3b9edd);border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;color:#fff">閉じる</button>
+</div>
+<div style="margin-top:10px;font-size:10px;color:#9ab0c4;text-align:center;line-height:1.6">※ あくまで概算です。正確な上限額はご自身の確定申告状況や自治体ツールでご確認ください。</div>
+```
+
+  </div>
+</div>
+
+<!-- 支出詳細モーダル -->
+
+<div class="modal-overlay" id="expenseModal">
+  <div class="modal-box" style="max-height:90vh;overflow-y:auto;padding:20px">
+    <h3>&#128722; 支出の詳細入力</h3>
+    <p>各カテゴリを入力すると合計が自動計算されます（円単位）</p>
+
+```
+<div style="font-size:11px;font-weight:800;color:#0a7870;background:#e4faf7;padding:6px 12px;border-radius:8px;margin-bottom:12px;letter-spacing:.5px">固定費</div>
+
+<div class="exp-row"><label>住居費 <span class="exp-sub">家賃・管理費など</span></label><div class="exp-wrap"><input type="number" id="ed_housing" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+<div class="exp-row"><label>保険料</label><div class="exp-wrap"><input type="number" id="ed_insurance" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+<div class="exp-row"><label>通信費 <span class="exp-sub">スマホ・ネットなど</span></label><div class="exp-wrap"><input type="number" id="ed_phone" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+<div class="exp-row"><label>水道光熱費</label><div class="exp-wrap"><input type="number" id="ed_utilities" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+<div class="exp-row"><label>車ローン</label><div class="exp-wrap"><input type="number" id="ed_carLoan" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+<div class="exp-row"><label>小遣い</label><div class="exp-wrap"><input type="number" id="ed_allowance" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+<div class="exp-row"><label>その他固定費 <span class="exp-sub">サブスクなど</span></label><div class="exp-wrap"><input type="number" id="ed_fixedOther" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+
+<div style="font-size:11px;font-weight:800;color:#903010;background:#fff1e6;padding:6px 12px;border-radius:8px;margin:14px 0 12px;letter-spacing:.5px">変動費</div>
+
+<div class="exp-row"><label>食費</label><div class="exp-wrap"><input type="number" id="ed_food" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+<div class="exp-row"><label>日用品</label><div class="exp-wrap"><input type="number" id="ed_dailyGoods" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+<div class="exp-row"><label>娯楽</label><div class="exp-wrap"><input type="number" id="ed_entertainment" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+<div class="exp-row"><label>その他変動費</label><div class="exp-wrap"><input type="number" id="ed_variableOther" value="0" inputmode="decimal" oninput="calcExpTotal()"><span class="exp-unit">円</span></div></div>
+
+<!-- 合計 -->
+<div style="background:linear-gradient(135deg,#1a3560,#0d2040);border-radius:14px;padding:16px 18px;margin:16px 0 14px;display:flex;align-items:center;justify-content:space-between">
+  <div style="color:rgba(255,255,255,.7);font-size:13px;font-weight:700">合計</div>
+  <div>
+    <span id="expTotalYen" style="font-family:'Nunito',sans-serif;font-weight:900;font-size:22px;color:#fff">0</span>
+    <span style="color:rgba(255,255,255,.6);font-size:12px;margin-left:4px">円</span>
+    <span id="expTotalMan" style="color:#1ec8b0;font-size:12px;font-weight:700;margin-left:8px"></span>
+  </div>
+</div>
+
+<div class="modal-btns">
+  <button class="modal-cancel" onclick="closeExpenseModal()">閉じる</button>
+  <button class="modal-ok" onclick="applyExpense()">反映する</button>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- 保存モーダル -->
+
+<div class="modal-overlay" id="saveModal">
+  <div class="modal-box">
+    <h3>&#128190; シミュレーションを保存</h3>
+    <p>このシミュレーションに名前をつけて保存します</p>
+    <input type="text" class="modal-input" id="saveTitle" placeholder="例：現在の条件・転職後シナリオ" maxlength="30">
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeSaveModal()">キャンセル</button>
+      <button class="modal-ok"     onclick="confirmSave()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav" id="bottomNav">
+  <button class="nav-item" id="nav-home" onclick="navHome()">
+    <span class="nav-icon">&#127968;</span>ホーム
+  </button>
+  <button class="nav-item" id="nav-detail" onclick="navDetail()">
+    <span class="nav-icon">&#128203;</span>詳細
+  </button>
+  <button class="nav-item" id="nav-tools" onclick="navTools()">
+    <span class="nav-icon">&#128736;</span>補助
+  </button>
+</div>
+
+<script>
+var chart = null;
+var maxYr = 10;
+var simHist = [];
+var monthHist = [];
+var monthOpen = false;
+var monthAge = null;
+
+function tog(id, btn) {
+  var body = document.getElementById(id);
+  var arr = btn.querySelector('.tog-arr');
+  var open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  if (arr) arr.classList.toggle('open', !open);
+}
+
+function goResult() {
+  document.getElementById('page-input').classList.remove('active');
+  document.getElementById('page-result').classList.add('active');
+  window.scrollTo(0, 0);
+  updateNav('home');
+}
+
+function goBack() {
+  document.getElementById('page-result').classList.remove('active');
+  document.getElementById('page-input').classList.add('active');
+  window.scrollTo(0, 0);
+  updateNav('home');
+}
+
+function updateNav(active) {
+  ['home','detail','tools'].forEach(function(id) {
+    var el = document.getElementById('nav-' + id);
+    if (el) el.classList.toggle('active', id === active);
+  });
+}
+
+function navHome() {
+  var resultPage = document.getElementById('page-result');
+  if (resultPage.classList.contains('active')) {
+    goBack();
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  updateNav('home');
+}
+
+function navDetail() {
+  var resultPage = document.getElementById('page-result');
+  if (!resultPage.classList.contains('active')) return;
+  var el = document.getElementById('tableContainer');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  updateNav('detail');
+}
+
+function navTools() {
+  openToolsModal();
+  updateNav('tools');
+}
+
+function addRate() {
+  var c = document.getElementById('rateContainer');
+  var d = document.createElement('div');
+  d.className = 'drow rateChangeRow';
+  d.innerHTML = '<button class="del" onclick="this.parentElement.remove()">削除</button>'
+    + '<div class="row2" style="padding-right:50px">'
+    + '<div class="field"><label>何歳から</label><div class="input-wrap"><input type="number" class="rateAge" placeholder="40" inputmode="decimal"><span class="input-unit">歳</span></div></div>'
+    + '<div class="field"><label>金利</label><div class="input-wrap"><input type="number" class="rateValue" value="1.2" step="0.01" inputmode="decimal"><span class="input-unit">%</span></div></div>'
+    + '</div>';
+  c.appendChild(d);
+}
+
+function addPrepay() {
+  var c = document.getElementById('prepayContainer');
+  var d = document.createElement('div');
+  d.className = 'drow prepayRow';
+  d.innerHTML = '<button class="del" onclick="this.parentElement.remove()">削除</button>'
+    + '<div class="row2" style="padding-right:50px">'
+    + '<div class="field"><label>何歳のとき</label><div class="input-wrap"><input type="number" class="prepayAge" value="40" inputmode="decimal"><span class="input-unit">歳</span></div></div>'
+    + '<div class="field"><label>返済額</label><div class="input-wrap"><input type="number" class="prepayAmount" value="100" inputmode="decimal"><span class="input-unit">万円</span></div></div>'
+    + '</div>';
+  c.appendChild(d);
+}
+
+function addEvent() {
+  var c = document.getElementById('eventList');
+  var d = document.createElement('div');
+  d.className = 'drow event';
+  d.innerHTML = '<button class="del" onclick="this.parentElement.remove()">削除</button>'
+    + '<div class="row2" style="padding-right:50px;margin-bottom:8px">'
+    + '<div class="field"><label>年齢</label><div class="input-wrap"><input type="number" class="age" value="40" inputmode="decimal"><span class="input-unit">歳</span></div></div>'
+    + '<div class="field"><label>種類</label><select class="type">'
+    + '<option value="oneExpense">臨時支出（車・旅行など）</option>'
+    + '<option value="oneIncome">臨時収入（相続など）</option>'
+    + '<option value="incomeAdd">収入が増える（昇給・副業）</option>'
+    + '<option value="incomeSet">収入が変わる（転職）</option>'
+    + '<option value="expenseAdd">支出が増える（子ども誕生など）</option>'
+    + '<option value="expenseSet">支出が変わる</option>'
+    + '</select></div></div>'
+    + '<div class="row2">'
+    + '<div class="field"><label>金額</label><div class="input-wrap"><input type="number" class="amount" value="100" inputmode="decimal"><span class="input-unit">万円</span></div></div>'
+    + '<div class="field"><label>メモ（任意）</label><input type="text" class="note" placeholder="例：子ども大学入学"></div>'
+    + '</div>';
+  c.appendChild(d);
+}
+
+function toggleDetail(id) {
+  var r = document.getElementById(id);
+  r.style.display = r.style.display === 'none' ? 'table-row' : 'none';
+}
+
+function calcMonthly(loan, rate, months, type) {
+  if (rate === 0) return loan / months;
+  if (type === 'equal') return loan * rate / (1 - Math.pow(1 + rate, -months));
+  return loan / months + loan * rate;
+}
+
+function g(id) { var v = Number(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
+
+function run() {
+  maxYr = 10;
+  monthOpen = false;
+  document.getElementById('monthlyCard').style.display = 'none';
+  document.getElementById('monthlyToggleBtn').textContent = '月次';
+  document.getElementById('monthlyToggleBtn').style.background = 'var(--teal-s)';
+  document.getElementById('monthlyToggleBtn').style.borderColor = 'var(--teal)';
+  document.getElementById('monthlyToggleBtn').style.color = 'var(--teal-d)';
+  calculate();
+  goResult();
+}
+
+function calculate() {
+  var startAge      = g('startAge');
+  var loanStartAge  = g('loanStartAge');
+  var income        = g('income');
+  var bonusTimes    = g('bonusTimes');
+  var bonusAmount   = g('bonusAmount');
+  var savings       = g('savings');
+  var expenses      = g('expenses');
+  var investSet     = g('investment');
+  var investRet     = g('investmentReturn') / 100;
+  var emergencyTgt  = g('emergencyTarget');
+  var loanAmt       = g('loanAmount');
+  var interestRate  = g('interestRate') / 100;
+  var loanYears     = g('loanYears');
+  var repayType     = document.getElementById('repaymentType').value;
+  var recalcOpt     = document.getElementById('recalcOption').value;
+
+  var events = [];
+  document.querySelectorAll('.event').forEach(function(e) {
+    events.push({
+      age:    Number(e.querySelector('.age').value),
+      type:   e.querySelector('.type').value,
+      amount: Number(e.querySelector('.amount').value),
+      note:   e.querySelector('.note').value
+    });
+  });
+
+  var bonusMonths = [];
+  if (bonusTimes > 0) {
+    var interval = Math.floor(12 / bonusTimes);
+    for (var i = 1; i <= bonusTimes; i++) bonusMonths.push(i * interval);
+  }
+
+  var rateChanges = [];
+  document.querySelectorAll('.rateChangeRow').forEach(function(r) {
+    rateChanges.push({ age: Number(r.querySelector('.rateAge').value), rate: Number(r.querySelector('.rateValue').value) / 100 });
+  });
+
+  var prepays = [];
+  document.querySelectorAll('.prepayRow').forEach(function(r) {
+    prepays.push({ age: Number(r.querySelector('.prepayAge').value), amount: Number(r.querySelector('.prepayAmount').value) });
+  });
+
+  var cash = savings;
+  var invested = 0;
+  var investedPrincipal = 0;
+  var remainingLoan = loanAmt;
+  var curRate = interestRate;
+  var pastYears = Math.max(0, startAge - loanStartAge);
+
+  for (var y = 1; y <= pastYears; y++) {
+    var age0 = loanStartAge + y - 1;
+    var ch0 = rateChanges.find(function(c) { return c.age === age0; });
+    if (ch0) curRate = ch0.rate;
+    var mr0 = curRate / 12;
+    var rm0 = (loanYears - y + 1) * 12;
+    var mp0 = calcMonthly(remainingLoan, mr0, rm0, repayType);
+    var pp0 = loanAmt / (loanYears * 12);
+    for (var m0 = 1; m0 <= 12; m0++) {
+      var int0 = remainingLoan * mr0;
+      var pri0 = repayType === 'principal' ? Math.min(pp0, remainingLoan) : Math.min(mp0 - int0, remainingLoan);
+      remainingLoan -= pri0;
+    }
+  }
+
+  simHist = [];
+  monthHist = [];
+  var curIncome = income;
+  var curExpenses = expenses;
+  var monthlyPayment = 0;
+  var monthlyPrincipal = 0;
+  var remMonths = loanYears * 12 - pastYears * 12;
+  var maxYears = loanYears + 20;
+
+  for (var year = pastYears + 1; year <= maxYears; year++) {
+    var loanDone = remainingLoan <= 0;
+    var curAge = startAge + (year - pastYears - 1);
+    var appliedEv = [];
+
+    events.forEach(function(ev) {
+      if (ev.age !== curAge) return;
+      var note = ev.note ? '\uff08' + ev.note + '\uff09' : '';
+      if (ev.type === 'incomeAdd')  { curIncome   += ev.amount; appliedEv.push('収入+' + ev.amount + '万' + note); }
+      if (ev.type === 'incomeSet')  { curIncome    = ev.amount; appliedEv.push('収入→' + ev.amount + '万' + note); }
+      if (ev.type === 'expenseAdd') { curExpenses += ev.amount; appliedEv.push('支出+' + ev.amount + '万' + note); }
+      if (ev.type === 'expenseSet') { curExpenses  = ev.amount; appliedEv.push('支出→' + ev.amount + '万' + note); }
+      if (ev.type === 'oneIncome')  { cash        += ev.amount; appliedEv.push('臨時収入+' + ev.amount + '万' + note); }
+      if (ev.type === 'oneExpense') { cash        -= ev.amount; appliedEv.push('臨時支出-' + ev.amount + '万' + note); }
+    });
+
+    var rateChanged = false;
+    var rch = rateChanges.find(function(c) { return c.age === curAge; });
+    if (rch) { curRate = rch.rate; rateChanged = true; }
+
+    var mr = curRate / 12;
+
+    if (!loanDone && (year === pastYears + 1 || rateChanged)) {
+      monthlyPayment = calcMonthly(remainingLoan, mr, Math.max(1, remMonths), repayType);
+      if (repayType === 'principal') monthlyPrincipal = remainingLoan / Math.max(1, remMonths);
+    }
+
+    var yPrincipal = 0;
+    var yInterest = 0;
+
+    for (var month = 1; month <= 12; month++) {
+      var bonusPriThisMonth = 0;
+      var isBonus = bonusMonths.indexOf(month) >= 0;
+      cash += curIncome;
+
+      if (isBonus) {
+        cash += bonusAmount;
+        var bonusRepay = g('bonusRepay');
+        if (!loanDone && bonusRepay > 0 && remainingLoan > 0) {
+          var avail0 = cash - emergencyTgt;
+          if (avail0 > 0) {
+            var pay0 = Math.min(bonusRepay, remainingLoan, avail0);
+            remainingLoan -= pay0;
+            cash -= pay0;
+            bonusPriThisMonth += pay0;
+            yPrincipal += pay0;
+            if (remainingLoan < 0.01) remainingLoan = 0;
+            if (recalcOpt === 'reduce' && remainingLoan > 0) {
+              var newRm0 = Math.max(1, remMonths - (month - 1));
+              monthlyPayment = calcMonthly(remainingLoan, mr, newRm0, repayType);
+              if (repayType === 'principal') monthlyPrincipal = remainingLoan / newRm0;
+            }
+          }
+        }
+      }
+
+      cash -= curExpenses;
+
+      var mPri = 0;
+      var mInt = 0;
+      if (!loanDone && remainingLoan > 0) {
+        mInt = remainingLoan * mr;
+        if (repayType === 'principal') {
+          mPri = Math.min(monthlyPrincipal, remainingLoan);
+        } else {
+          mPri = Math.min(monthlyPayment - mInt, remainingLoan);
+        }
+        if (mPri < 0) mPri = 0;
+        remainingLoan -= mPri;
+        remMonths = Math.max(0, remMonths - 1);
+        yPrincipal += mPri;
+        yInterest += mInt;
+        cash -= (mInt + mPri);
+        if (remainingLoan < 0.01) remainingLoan = 0;
+        loanDone = remainingLoan <= 0;
+      }
+
+      var avail = cash - emergencyTgt;
+      if (avail > 0) {
+        var inv = Math.min(investSet, avail);
+        cash -= inv;
+        invested += inv;
+        investedPrincipal += inv;
+      }
+      invested *= (1 + investRet / 12);
+
+      monthHist.push({
+        age: curAge,
+        month: month,
+        income: curIncome + (isBonus ? bonusAmount : 0),
+        expenses: curExpenses,
+        principal: Math.round((mPri + bonusPriThisMonth) * 10) / 10,
+        interest:  Math.round(mInt * 10) / 10,
+        cash: Math.round(cash),
+        invested: Math.round(invested),
+        remainingLoan: Math.round(Math.max(0, remainingLoan)),
+        net: Math.round(cash + invested - Math.max(0, remainingLoan)),
+        isBonus: isBonus
+      });
+    }
+
+    prepays.forEach(function(p) {
+      if (p.age !== curAge || remainingLoan <= 0) return;
+      var avl = cash - emergencyTgt;
+      var rep = Math.min(p.amount, remainingLoan, avl);
+      if (rep > 0) {
+        remainingLoan -= rep;
+        cash -= rep;
+        yPrincipal += rep;
+        if (remainingLoan < 0.01) remainingLoan = 0;
+        if (recalcOpt === 'reduce' && remainingLoan > 0) {
+          monthlyPayment = calcMonthly(remainingLoan, mr, Math.max(1, remMonths), repayType);
+          if (repayType === 'principal') monthlyPrincipal = remainingLoan / Math.max(1, remMonths);
+        }
+      }
+    });
+
+    var totalAsset = cash + invested;
+    var prev = simHist.length > 0 ? simHist[simHist.length - 1].totalAsset : null;
+
+    simHist.push({
+      age: curAge,
+      cash: cash,
+      invested: invested,
+      investedPrincipal: investedPrincipal,
+      remainingLoan: Math.max(0, remainingLoan),
+      annualRate: curRate,
+      totalAsset: totalAsset,
+      diff: prev !== null ? totalAsset - prev : null,
+      yPrincipal: yPrincipal,
+      yInterest: yInterest,
+      events: appliedEv
+    });
+
+    if (year > loanYears && remainingLoan <= 0 && (year - loanYears) >= 10) break;
+  }
+
+  renderToday();
+  renderKPI();
+  renderComment();
+  renderTable();
+  renderChart();
+  renderAdvice();
+  renderSaved();
+}
+
+function renderToday() {
+  var sa = g('startAge');
+  var h0 = simHist[0];
+  var net = Math.round(h0.cash + h0.invested - h0.remainingLoan);
+  document.getElementById('todayCard').innerHTML =
+    '<div class="today-label">&#128205; 今日の人生資産（' + sa + '歳時点）</div>'
+    + '<div class="today-value">' + (net >= 0 ? '+' : '') + net.toLocaleString() + ' 万円</div>'
+    + '<div class="today-sub"><span>純資産（現金＋投資−ローン残債）</span><span class="today-chip">' + sa + '歳</span></div>';
+  document.getElementById('result-sub').textContent = sa + '歳からのシミュレーション（' + simHist.length + '年間）';
+}
+
+function renderKPI() {
+  var sa = g('startAge');
+  var exp = g('expenses');
+  var plusY = null;
+  for (var i = 0; i < simHist.length; i++) {
+    if (Math.round(simHist[i].cash + simHist[i].invested - simHist[i].remainingLoan) >= 0) { plusY = simHist[i]; break; }
+  }
+  var bottom = simHist[0];
+  simHist.forEach(function(h) { if (h.totalAsset < bottom.totalAsset) bottom = h; });
+  var loanFinish = null;
+  for (var j = 0; j < simHist.length; j++) {
+    if (simHist[j].remainingLoan <= 0) { loanFinish = simHist[j]; break; }
+  }
+  var last = simHist[simHist.length - 1];
+  var finalNet = Math.round(last.cash + last.invested - last.remainingLoan);
+  var fireTarget = Math.round(exp * 12 / 0.04);
+  var loanAge = loanFinish ? loanFinish.age : last.age;
+  var netAtFinish = loanFinish ? Math.round(loanFinish.cash + loanFinish.invested - loanFinish.remainingLoan) : finalNet;
+
+  window.latestResult = { net: finalNet, age: last.age };
+
+  document.getElementById('kpiGrid').innerHTML =
+    '<div class="kpi teal"><span class="ki">&#127968;</span><div class="kl">ローン完済</div><div class="kv">' + loanAge + '歳</div><div class="ku">あと' + (loanAge - sa) + '年</div></div>'
+    + '<div class="kpi ' + (plusY ? 'green' : 'red') + '"><span class="ki">&#128200;</span><div class="kl">純資産プラスに転換</div><div class="kv">' + (plusY ? plusY.age + '歳' : '未達成') + '</div><div class="ku">' + (plusY ? 'あと' + (plusY.age - sa) + '年' : '') + '</div></div>'
+    + '<div class="kpi orange"><span class="ki">&#128202;</span><div class="kl">資産ボトム</div><div class="kv">' + bottom.age + '歳</div><div class="ku">' + Math.round(bottom.totalAsset).toLocaleString() + '万円</div></div>'
+    + '<div class="kpi ' + (netAtFinish >= 0 ? 'blue' : 'red') + '"><span class="ki">&#127919;</span><div class="kl">完済時の純資産</div><div class="kv">' + (netAtFinish >= 0 ? '+' : '') + netAtFinish.toLocaleString() + '万</div><div class="ku">FIRE目標 ' + fireTarget.toLocaleString() + '万円</div></div>';
+}
+
+function renderComment() {
+  var sa = g('startAge');
+  var exp = g('expenses');
+  var plusY = null;
+  for (var i = 0; i < simHist.length; i++) {
+    if (Math.round(simHist[i].cash + simHist[i].invested - simHist[i].remainingLoan) >= 0) { plusY = simHist[i]; break; }
+  }
+  var collapse = null;
+  for (var j = 0; j < simHist.length; j++) {
+    if (simHist[j].cash < 0) { collapse = simHist[j]; break; }
+  }
+  var fireTarget = Math.round(exp * 12 / 0.04);
+  var txt = '';
+  if (collapse) txt += '<b>' + collapse.age + '歳</b>で現金がマイナスになる可能性があります。支出や投資額を見直しましょう。<br>';
+  else txt += 'シミュレーション期間中、現金はプラスを維持できそうです！<br>';
+  if (plusY) txt += '<b>' + plusY.age + '歳</b>（' + (plusY.age - sa) + '年後）に純資産がプラスに転換します。<br>';
+  txt += 'FIRE達成には <b>' + fireTarget.toLocaleString() + '万円</b> の資産が目標です。';
+  document.getElementById('commentCard').innerHTML = txt;
+}
+
+function renderTable() {
+  var disp = Math.min(maxYr, simHist.length);
+  document.getElementById('tableRange').textContent = simHist[0].age + '〜' + simHist[disp - 1].age + '歳';
+  var html = '<table><tr><th>年齢</th><th>詳細</th><th>現金</th><th>投資</th><th>残債</th><th>金利%</th><th>純資産</th><th>前年比</th></tr>';
+  for (var i = 0; i < disp; i++) {
+    var h = simHist[i];
+    var net = Math.round(h.cash + h.invested - h.remainingLoan);
+    var diff = h.diff !== null ? (h.diff >= 0 ? '+' : '') + Math.round(h.diff).toLocaleString() : '-';
+    var nc = net >= 0 ? 'color:#106040;font-weight:800' : 'color:#c03030;font-weight:800';
+    var dc = h.diff !== null && h.diff >= 0 ? 'color:#106040' : 'color:#c03030';
+    var hasEv = h.events.length > 0;
+    html += '<tr>'
+      + '<td>' + h.age + (hasEv ? ' &#127881;' : '') + '</td>'
+      + '<td class="clickable" onclick="toggleDetail(\'dt' + i + '\')">&#9660;</td>'
+      + '<td>' + Math.round(h.cash).toLocaleString() + '</td>'
+      + '<td>' + Math.round(h.invested).toLocaleString() + '</td>'
+      + '<td>' + Math.round(h.remainingLoan).toLocaleString() + '</td>'
+      + '<td>' + (h.annualRate * 100).toFixed(2) + '</td>'
+      + '<td style="' + nc + '">' + net.toLocaleString() + '</td>'
+      + '<td style="' + dc + '">' + diff + '</td>'
+      + '</tr>'
+      + '<tr id="dt' + i + '" class="drow-detail" style="display:none">'
+      + '<td colspan="8">'
+      + (hasEv ? '<b>イベント：</b>' + h.events.join('、') + '<br>' : '')
+      + '<b>投資：</b>元本 ' + Math.round(h.investedPrincipal).toLocaleString() + '万 / 運用益 ' + Math.round(h.invested - h.investedPrincipal).toLocaleString() + '万<br>'
+      + '<b>ローン：</b>年間元本 ' + Math.round(h.yPrincipal).toLocaleString() + '万 / 利息 ' + Math.round(h.yInterest).toLocaleString() + '万'
+      + '</td></tr>';
+  }
+  html += '</table>';
+  document.getElementById('tableContainer').innerHTML = html;
+}
+
+function renderChart() {
+  var disp = Math.min(maxYr, simHist.length);
+  var labels   = simHist.slice(0, disp).map(function(h) { return h.age + '歳'; });
+  var netData  = simHist.slice(0, disp).map(function(h) { return Math.round(h.cash + h.invested - h.remainingLoan); });
+  var cashData = simHist.slice(0, disp).map(function(h) { return Math.round(h.cash); });
+  var invData  = simHist.slice(0, disp).map(function(h) { return Math.round(h.invested); });
+  var loanData = simHist.slice(0, disp).map(function(h) { return Math.round(h.remainingLoan); });
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('assetChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: '純資産', data: netData,  borderColor: '#0ea898', backgroundColor: 'rgba(14,168,152,.10)', borderWidth: 3, tension: .4, fill: true,  pointRadius: 3 },
+        { label: '現金',   data: cashData, borderColor: '#3dba8c', backgroundColor: 'transparent',           borderWidth: 2, tension: .4, fill: false, pointRadius: 2 },
+        { label: '投資',   data: invData,  borderColor: '#ffc130', backgroundColor: 'transparent',           borderWidth: 2, tension: .4, fill: false, pointRadius: 2 },
+        { label: '残債',   data: loanData, borderColor: '#ff5f5f', backgroundColor: 'transparent',           borderWidth: 2, tension: .4, fill: false, pointRadius: 2, borderDash: [5,3] }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom', labels: { font: { family: 'Noto Sans JP', size: 11 }, padding: 12 } } },
+      scales: {
+        y: { ticks: { font: { family: 'Noto Sans JP', size: 10 } }, grid: { color: '#eef4fb' } },
+        x: { ticks: { font: { family: 'Noto Sans JP', size: 10 }, maxRotation: 45 }, grid: { color: '#eef4fb' } }
+      }
+    }
+  });
+}
+
+function toggleMonthly() {
+  monthOpen = !monthOpen;
+  var card = document.getElementById('monthlyCard');
+  var btn  = document.getElementById('monthlyToggleBtn');
+  if (monthOpen) {
+    card.style.display = 'block';
+    btn.textContent = '月次を閉じる';
+    btn.style.background = 'var(--red-s)';
+    btn.style.borderColor = 'var(--red)';
+    btn.style.color = '#c03030';
+    var firstAge = simHist[0].age;
+    renderMonthlyTable(firstAge);
+    setTimeout(function() { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
+  } else {
+    card.style.display = 'none';
+    btn.textContent = '月次';
+    btn.style.background = 'var(--teal-s)';
+    btn.style.borderColor = 'var(--teal)';
+    btn.style.color = 'var(--teal-d)';
+  }
+}
+
+function renderMonthlyTable(age) {
+  monthAge = age;
+  var months = monthHist.filter(function(m) { return m.age === age; });
+  if (!months.length) return;
+
+  var disp = Math.min(maxYr, simHist.length);
+  var ages = simHist.slice(0, disp).map(function(h) { return h.age; });
+  var btns = ages.map(function(a) {
+    var cls = a === age ? 'myb active' : 'myb';
+    return '<button class="' + cls + '" onclick="renderMonthlyTable(' + a + ')">' + a + '歳</button>';
+  }).join('');
+  document.getElementById('monthlyYearBtns').innerHTML = btns;
+  document.getElementById('monthlyRange').textContent = age + '歳（' + months.length + 'ヶ月分）';
+
+  var mNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  var html = '<table>'
+    + '<tr><th>月</th><th>収入</th><th>支出</th><th>元本</th><th>利息</th><th>現金</th><th>投資</th><th>残債</th><th>純資産</th></tr>';
+  months.forEach(function(m) {
+    var nc = m.net >= 0 ? 'color:#106040;font-weight:700' : 'color:#c03030;font-weight:700';
+    var trStyle = m.isBonus ? ' style="background:#fffbe6"' : '';
+    html += '<tr' + trStyle + '>'
+      + '<td style="text-align:center;font-weight:700;color:var(--blue)">' + mNames[m.month - 1] + (m.isBonus ? ' &#127873;' : '') + '</td>'
+      + '<td>' + m.income.toLocaleString() + '</td>'
+      + '<td>' + m.expenses.toLocaleString() + '</td>'
+      + '<td>' + (m.principal > 0 ? m.principal.toLocaleString() : '-') + '</td>'
+      + '<td>' + (m.interest  > 0 ? m.interest.toLocaleString()  : '-') + '</td>'
+      + '<td>' + m.cash.toLocaleString() + '</td>'
+      + '<td>' + m.invested.toLocaleString() + '</td>'
+      + '<td>' + m.remainingLoan.toLocaleString() + '</td>'
+      + '<td style="' + nc + '">' + m.net.toLocaleString() + '</td>'
+      + '</tr>';
+  });
+  html += '</table>';
+  document.getElementById('monthlyContainer').innerHTML = html;
+}
+
+function saveSim() {
+  if (!window.latestResult) { alert('先にシミュレーションしてください'); return; }
+  document.getElementById('saveTitle').value = '';
+  document.getElementById('saveModal').classList.add('show');
+  setTimeout(function() { document.getElementById('saveTitle').focus(); }, 100);
+}
+
+function closeSaveModal() {
+  document.getElementById('saveModal').classList.remove('show');
+}
+
+function confirmSave() {
+  var title = document.getElementById('saveTitle').value.trim();
+  if (!title) title = '無題（' + new Date().toLocaleDateString() + '）';
+  closeSaveModal();
+  var events = [];
+  document.querySelectorAll('.event').forEach(function(e) {
+    events.push({ age: e.querySelector('.age').value, type: e.querySelector('.type').value, amount: e.querySelector('.amount').value, note: e.querySelector('.note').value });
+  });
+  var rates = [];
+  document.querySelectorAll('.rateChangeRow').forEach(function(r) {
+    rates.push({ age: r.querySelector('.rateAge').value, rate: r.querySelector('.rateValue').value });
+  });
+  var preps = [];
+  document.querySelectorAll('.prepayRow').forEach(function(r) {
+    preps.push({ age: r.querySelector('.prepayAge').value, amount: r.querySelector('.prepayAmount').value });
+  });
+  var history = JSON.parse(localStorage.getItem('lifeRunnerSaved') || '[]');
+  history.unshift({
+    title: title, net: window.latestResult.net, age: window.latestResult.age,
+    inputs: { startAge: g('startAge'), loanStartAge: g('loanStartAge'), income: g('income'), bonusTimes: g('bonusTimes'), bonusAmount: g('bonusAmount'), savings: g('savings'), expenses: g('expenses'), investment: g('investment'), investmentReturn: g('investmentReturn'), emergencyTarget: g('emergencyTarget'), loanAmount: g('loanAmount'), interestRate: g('interestRate'), loanYears: g('loanYears') },
+    events: events, rates: rates, prepays: preps
+  });
+  localStorage.setItem('lifeRunnerSaved', JSON.stringify(history));
+  renderSaved();
+}
+
+function loadHistory(i) {
+  var history = JSON.parse(localStorage.getItem('lifeRunnerSaved') || '[]');
+  var h = history[i];
+  if (!h) return;
+  Object.keys(h.inputs).forEach(function(k) { var el = document.getElementById(k); if (el) el.value = h.inputs[k]; });
+  var ec = document.getElementById('eventList'); ec.innerHTML = '';
+  if (h.events) h.events.forEach(function(ev) { addEvent(); var last = ec.lastElementChild; last.querySelector('.age').value = ev.age; last.querySelector('.type').value = ev.type; last.querySelector('.amount').value = ev.amount; last.querySelector('.note').value = ev.note; });
+  var rc = document.getElementById('rateContainer'); rc.innerHTML = '';
+  if (h.rates) h.rates.forEach(function(r) { addRate(); var last = rc.lastElementChild; last.querySelector('.rateAge').value = r.age; last.querySelector('.rateValue').value = r.rate; });
+  var pc = document.getElementById('prepayContainer'); pc.innerHTML = '';
+  if (h.prepays) h.prepays.forEach(function(p) { addPrepay(); var last = pc.lastElementChild; last.querySelector('.prepayAge').value = p.age; last.querySelector('.prepayAmount').value = p.amount; });
+  maxYr = 10;
+  calculate();
+  goResult();
+}
+
+function deleteHistory(i) {
+  var history = JSON.parse(localStorage.getItem('lifeRunnerSaved') || '[]');
+  history.splice(i, 1);
+  localStorage.setItem('lifeRunnerSaved', JSON.stringify(history));
+  renderSaved();
+}
+
+function renderAdvice() {
+  var income      = g('income');
+  var expenses    = g('expenses');
+  var investSet   = g('investment');
+  var emergencyTgt= g('emergencyTarget');
+  var investRet   = g('investmentReturn') / 100;
+  var startAge    = g('startAge');
+  var loanYears   = g('loanYears');
+  var loanStartAge= g('loanStartAge');
+
+  var cards = '';
+
+  // --- A: 今日の余裕コメント ---
+  var h0 = simHist[0];
+  // 月の手残り（収入 - 支出 - ローン返済 - 投資）
+  var monthNet = income - expenses - (h0.yPrincipal + h0.yInterest) / 12 - investSet;
+  var dailyYen = Math.round(monthNet * 10000 / 30);
+
+  var affirmMsg = '';
+  if (dailyYen >= 3000) {
+    affirmMsg = '今日は <span class="ac-num">' + dailyYen.toLocaleString() + '円</span> の余裕があります。'
+      + '美味しいものでも食べてきてください。それだけの余裕を作ったのはあなた自身です。';
+  } else if (dailyYen >= 500) {
+    affirmMsg = '今日は <span class="ac-num">' + dailyYen.toLocaleString() + '円</span> の余裕があります。'
+      + 'コーヒーでも飲みながら、ここまで積み上げてきた選択を振り返ってみてください。';
+  } else if (dailyYen >= 0) {
+    affirmMsg = '今は余裕が少ない時期ですが、それはローンや投資に回っているからです。'
+      + 'あなたの選択は未来に向かっています。';
+  } else if (dailyYen >= -500) {
+    affirmMsg = '今月は収支がほぼトントンです（日あたり約 <span class="ac-num">' + Math.abs(dailyYen).toLocaleString() + '円</span> のマイナス）。'
+      + '投資額を少し下げると余裕が生まれます。無理しなくていい時期もあります。';
+  } else {
+    var monthMinus = Math.round(Math.abs(monthNet));
+    affirmMsg = '今月は月 <span class="ac-num">' + monthMinus + '万円</span> ほど支出が収入を上回っています。'
+      + 'このまま続くと現金が減っていきます。投資額を月 ' + Math.min(investSet, monthMinus) + '万円減らすか、'
+      + '生活費を見直すと収支が改善します。今の状況を知ることが、最初の一歩です。';
+  }
+  cards += '<div class="advice-card affirm">'
+    + '<div class="ac-head">&#127881; 今日のあなたへ</div>'
+    + '<div class="ac-body">' + affirmMsg + '</div>'
+    + '</div>';
+
+  // --- B: 投資増額タイミング ---
+  // 純資産がプラスになった年 or 防衛資金を超えた年を起点に提案
+  var investUpAge = null;
+  var investUpAmt = 0;
+  for (var i = 0; i < simHist.length; i++) {
+    var h = simHist[i];
+    var net = h.cash + h.invested - h.remainingLoan;
+    if (net > 0 && h.cash > emergencyTgt * 1.5 && !investUpAge) {
+      investUpAge = h.age;
+      // 月あたりの余剰 = 年間現金増加分の半分を月割り（前年との差から試算）
+      var idx = i;
+      var prevCash = idx > 0 ? simHist[idx-1].cash : h.cash;
+      var annualSurplus = Math.max(0, h.cash - prevCash);
+      // 月の追加可能額は年間余剰の半分を12で割る、かつ上限5万
+      var extra = Math.min(5, Math.max(1, Math.round(annualSurplus / 2 / 12)));
+      investUpAmt = extra;
+      break;
+    }
+  }
+
+  if (investUpAge) {
+    // 投資増額した場合の最終資産を試算
+    var bonusInvest = investUpAmt;
+    var projectedGrowth = Math.round(bonusInvest * 12 * ((Math.pow(1 + investRet, loanYears - (investUpAge - startAge)) - 1) / investRet));
+    cards += '<div class="advice-card invest">'
+      + '<div class="ac-head">&#128200; 投資を増やせるタイミング</div>'
+      + '<div class="ac-body">'
+      + '<b>' + investUpAge + '歳</b>頃から、月 <span class="ac-num">+' + investUpAmt + '万円</span> 追加投資できる余力が生まれます。<br>'
+      + 'そのまま続けると、完済時点で資産が約 <b>' + projectedGrowth.toLocaleString() + '万円</b> 上乗せされる試算です。<br>'
+      + 'ただし無理は禁物。生活水準を守りながら増やすのが長続きのコツです。'
+      + '</div>'
+      + '</div>';
+  } else {
+    cards += '<div class="advice-card invest">'
+      + '<div class="ac-head">&#128200; 投資タイミングについて</div>'
+      + '<div class="ac-body">現在の条件では、まずローン返済と防衛資金の確保を優先する時期です。純資産がプラスに転じたタイミングで投資額を見直しましょう。</div>'
+      + '</div>';
+  }
+
+  // --- C: 繰上げ返済の最適タイミング ---
+  // 防衛資金を超えた余剰が100万以上ある年を繰上げ候補とする
+  var prepayAdvice = [];
+  for (var j = 0; j < simHist.length; j++) {
+    var hj = simHist[j];
+    if (hj.remainingLoan <= 0) break;
+    var surplus = hj.cash - emergencyTgt;
+    if (surplus >= 100) {
+      var prepayAmt = Math.min(Math.floor(surplus / 100) * 100, Math.round(hj.remainingLoan));
+      // 繰上げによる短縮年数を簡易試算
+      var curMr = hj.annualRate / 12;
+      var remLoanAfter = hj.remainingLoan - prepayAmt;
+      if (remLoanAfter < 0) remLoanAfter = 0;
+      // 繰上げ前の残月数と繰上げ後の残月数の差
+      var remBefore = (loanYears - (hj.age - loanStartAge)) * 12;
+      var remAfter  = remLoanAfter > 0 && curMr > 0
+        ? Math.ceil(-Math.log(1 - remLoanAfter * curMr / (hj.yPrincipal / 12 + hj.yInterest / 12)) / Math.log(1 + curMr))
+        : 0;
+      var shortenMonths = Math.max(0, remBefore - remAfter);
+      var shortenYears  = Math.round(shortenMonths / 12 * 10) / 10;
+      if (shortenYears >= 0.5) {
+        prepayAdvice.push({ age: hj.age, amt: prepayAmt, shorten: shortenYears });
+      }
+      break;
+    }
+  }
+
+  if (prepayAdvice.length > 0) {
+    var pa = prepayAdvice[0];
+    cards += '<div class="advice-card prepay">'
+      + '<div class="ac-head">&#127968; 繰上げ返済のベストタイミング</div>'
+      + '<div class="ac-body">'
+      + '<b>' + pa.age + '歳</b>時点で <span class="ac-num">' + pa.amt.toLocaleString() + '万円</span> を繰上げ返済すると、'
+      + '生活水準を変えずに完済を約 <b>' + pa.shorten + '年</b> 早められます。<br>'
+      + '防衛資金はそのままキープした上での試算です。無理のない範囲で検討してみてください。'
+      + '</div>'
+      + '</div>';
+  } else {
+    cards += '<div class="advice-card prepay">'
+      + '<div class="ac-head">&#127968; 繰上げ返済について</div>'
+      + '<div class="ac-body">現在のシミュレーションでは、防衛資金を守りながら繰上げ返済できる余力が生まれるまで少し時間がかかります。まずは現在の収支を安定させることが先決です。</div>'
+      + '</div>';
+  }
+
+  document.getElementById('adviceCards').innerHTML = cards;
+  document.getElementById('adviceSection').style.display = 'block';
+}
+
+function renderSaved() {
+  var history = JSON.parse(localStorage.getItem('lifeRunnerSaved') || '[]');
+  if (history.length === 0) {
+    document.getElementById('savedList').innerHTML = '<div class="empty-saved">保存されたシミュレーションはありません</div>';
+    return;
+  }
+  var html = history.map(function(h, i) {
+    return '<div class="saved-item">'
+      + '<div class="saved-info"><div class="saved-title">' + h.title + '</div><div class="saved-meta">' + h.age + '歳時点 | 純資産 ' + (h.net >= 0 ? '+' : '') + h.net.toLocaleString() + '万円</div></div>'
+      + '<div class="saved-acts"><button class="load-btn" onclick="loadHistory(' + i + ')">読込</button><button class="del-btn" onclick="deleteHistory(' + i + ')">削除</button></div>'
+      + '</div>';
+  }).join('');
+  document.getElementById('savedList').innerHTML = html;
+}
+
+document.getElementById('runBtn').addEventListener('click', run);
+document.getElementById('next5Btn').addEventListener('click', function() { maxYr += 5; renderTable(); renderChart(); if (monthOpen) renderMonthlyTable(monthAge); });
+document.getElementById('saveBtn').addEventListener('click', saveSim);
+
+updateNav('home');
+renderSaved();
+
+// ===== 年金シミュレーター =====
+var nenkinResult = null;
+
+function openNenkinModal() {
+  loadNenkin();
+  calcNenkin();
+  document.getElementById('nenkinModal').classList.add('show');
+}
+
+function closeNenkinModal() {
+  document.getElementById('nenkinModal').classList.remove('show');
+}
+
+function loadNenkin() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('nenkinData') || '{}');
+    if (saved.job)    document.getElementById('nk_job').value    = saved.job;
+    if (saved.income) document.getElementById('nk_income').value = saved.income;
+    if (saved.years)  document.getElementById('nk_years').value  = saved.years;
+    if (saved.start)  document.getElementById('nk_start').value  = saved.start;
+    if (saved.spouse) document.getElementById('nk_spouse').value = saved.spouse;
+  } catch(e) {}
+}
+
+function saveNenkin() {
+  localStorage.setItem('nenkinData', JSON.stringify({
+    job:    document.getElementById('nk_job').value,
+    income: document.getElementById('nk_income').value,
+    years:  document.getElementById('nk_years').value,
+    start:  document.getElementById('nk_start').value,
+    spouse: document.getElementById('nk_spouse').value
+  }));
+}
+
+function calcNenkin() {
+  saveNenkin();
+
+  var job    = document.getElementById('nk_job').value;
+  var income = Number(document.getElementById('nk_income').value) || 0;
+  var years  = Math.min(45, Math.max(1, Number(document.getElementById('nk_years').value) || 40));
+  var start  = Number(document.getElementById('nk_start').value) || 65;
+  var spouse = document.getElementById('nk_spouse').value;
+
+  // 国民年金（基礎年金）: 満額 約78万円/年（2024年度）
+  // 加入年数40年で満額、按分計算
+  var kisoFull = 78 * 10000; // 円/年
+  var kiso = Math.round(kisoFull * Math.min(years, 40) / 40);
+
+  // 厚生年金（報酬比例部分）
+  // 簡易計算: 平均標準報酬月額 × 5.481/1000 × 加入月数
+  var kosei = 0;
+  var avgMonthlyIncome = income * 10000 / 12;
+  // 上限62万円/月でキャップ
+  avgMonthlyIncome = Math.min(avgMonthlyIncome, 620000);
+
+  if (job === 'company' || job === 'civil') {
+    kosei = Math.round(avgMonthlyIncome * 5.481 / 1000 * years * 12);
+  } else if (job === 'part') {
+    // 社保加入パートは収入按分（正社員の60%程度と仮定）
+    kosei = Math.round(avgMonthlyIncome * 5.481 / 1000 * years * 12 * 0.6);
+  } else if (job === 'part_small' || job === 'self' || job === 'housewife') {
+    kosei = 0;
+  }
+
+  // 合計（65歳基準）
+  var total65 = kiso + kosei;
+
+  // 配偶者の基礎年金を加算
+  var spouseKiso = 0;
+  if (spouse === 'housewife') {
+    spouseKiso = Math.round(kisoFull * Math.min(years, 40) / 40);
+  } else if (spouse === 'company') {
+    // 配偶者は別途計算として表示のみ
+    spouseKiso = 0;
+  }
+
+  // 繰上げ・繰下げ補正
+  // 繰上げ: 1ヶ月あたり-0.4%（2022年4月以降）
+  // 繰下げ: 1ヶ月あたり+0.7%
+  var rate = 1.0;
+  var diffMonths = (start - 65) * 12;
+  if (diffMonths < 0) {
+    rate = 1 + diffMonths * 0.004; // 繰上げ減額
+  } else if (diffMonths > 0) {
+    rate = 1 + diffMonths * 0.007; // 繰下げ増額
+  }
+  rate = Math.max(0.76, Math.min(1.84, rate)); // 上下限クリップ
+
+  var totalYear = Math.round((total65 + spouseKiso) * rate);
+  var totalMonth = Math.round(totalYear / 12);
+  var totalMan = Math.round(totalYear / 10000);
+
+  nenkinResult = { totalYear: totalYear, totalMonth: totalMonth, totalMan: totalMan, startAge: start, kiso: kiso, kosei: kosei, spouseKiso: spouseKiso, rate: rate };
+
+  // 結果表示
+  var rateStr = rate >= 1 ? '+' + Math.round((rate - 1) * 100) + '%' : Math.round((rate - 1) * 100) + '%';
+  var html = '<div class="furu-result-grid">'
+    + '<div class="furu-kpi blue"><div class="fk-label">月額受取目安</div><div class="fk-value">' + totalMonth.toLocaleString() + '</div><div class="fk-unit">円/月</div></div>'
+    + '<div class="furu-kpi teal"><div class="fk-label">年額受取目安</div><div class="fk-value">' + totalMan + '</div><div class="fk-unit">万円/年</div></div>'
+    + '<div class="furu-kpi orange"><div class="fk-label">基礎年金</div><div class="fk-value">' + Math.round(kiso / 10000) + '</div><div class="fk-unit">万円/年</div></div>'
+    + '<div class="furu-kpi green"><div class="fk-label">受給開始' + start + '歳</div><div class="fk-value">' + rateStr + '</div><div class="fk-unit">' + (rate >= 1 ? '繰下げ増額' : '繰上げ減額') + '</div></div>'
+    + '</div>';
+
+  if (spouseKiso > 0) {
+    html += '<div style="margin-top:10px;background:#e4faf7;border-radius:12px;padding:10px 14px;font-size:12px;color:#0a7870"><b>配偶者の基礎年金含む：</b>' + Math.round(spouseKiso/10000) + '万円/年を加算済み</div>';
+  }
+  document.getElementById('nenkinResult').innerHTML = html;
+
+  // 注記
+  var notes = [];
+  if (job === 'self' || job === 'part_small') notes.push('国民年金のみの試算です。任意加入の付加年金・iDeCoも検討を。');
+  if (job === 'housewife') notes.push('第3号期間中は保険料免除で基礎年金のみ受給できます。');
+  if (start < 65) notes.push('繰上げ受給は一度選択すると変更できません。生涯減額される点に注意。');
+  if (start > 65) notes.push('繰下げで受給額が増えますが、受給総額の損益分岐点は約80歳前後です。');
+  if (spouse === 'company') notes.push('配偶者が会社員の場合、配偶者の年金は別途計算が必要です。');
+  document.getElementById('nenkinNote').innerHTML = notes.length ? notes.join('<br>') : '※ ねんきん定期便で実際の加入記録を確認することをおすすめします。';
+}
+
+// ===== 補助ツール一覧モーダル =====
+function openToolsModal()  { document.getElementById('toolsModal').classList.add('show'); }
+function closeToolsModal() { document.getElementById('toolsModal').classList.remove('show'); }
+
+// ===== 車購入シミュレーター =====
+var carEventsData = [];
+
+function openCarModal() {
+  try {
+    var s = JSON.parse(localStorage.getItem('carData') || '{}');
+    if (s.age)     document.getElementById('car_age').value     = s.age;
+    if (s.price)   document.getElementById('car_price').value   = s.price;
+    if (s.monthly) document.getElementById('car_monthly').value = s.monthly;
+    if (s.cycle)   document.getElementById('car_cycle').value   = s.cycle;
+    if (s.times !== undefined) document.getElementById('car_times').value = s.times;
+    if (s.trade !== undefined) document.getElementById('car_trade').value = s.trade;
+  } catch(e) {}
+  calcCar();
+  document.getElementById('carModal').classList.add('show');
+}
+function closeCarModal() { document.getElementById('carModal').classList.remove('show'); }
+
+// ===== カーライフ総コスト計算機 =====
+var carCycle = 3;
+var carStatus = 'none'; // 'none' or 'have'
+var carEventsData = [];
+
+function openCarModal() {
+  try {
+    var s = JSON.parse(localStorage.getItem('carData3') || '{}');
+    if (s.currentage)   document.getElementById('car_currentage').value   = s.currentage;
+    if (s.endage)       document.getElementById('car_endage').value       = s.endage;
+    if (s.price)        document.getElementById('car_price').value        = s.price;
+    if (s.trade)        document.getElementById('car_trade').value        = s.trade;
+    if (s.monthly)      document.getElementById('car_monthly').value      = s.monthly;
+    if (s.tax)          document.getElementById('car_tax').value          = s.tax;
+    if (s.cycle)        carCycle = s.cycle;
+    if (s.status)       { carStatus = s.status; updateCarStatusUI(); }
+    if (s.currentSell)  document.getElementById('car_current_sell').value = s.currentSell;
+  } catch(e) {}
+  calcCar();
+  document.getElementById('carModal').classList.add('show');
+}
+function closeCarModal() { document.getElementById('carModal').classList.remove('show'); }
+
+function setCarStatus(status, btn) {
+  carStatus = status;
+  updateCarStatusUI();
+  calcCar();
+}
+
+function updateCarStatusUI() {
+  document.getElementById('car_status_none').classList.toggle('active', carStatus === 'none');
+  document.getElementById('car_status_have').classList.toggle('active', carStatus === 'have');
+  document.getElementById('car_current_sell_wrap').style.display = carStatus === 'have' ? 'block' : 'none';
+}
+
+function setCycle(n, btn) {
+  carCycle = n;
+  document.querySelectorAll('.car-cycle-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('car_cycle_custom').style.display = n === 0 ? 'block' : 'none';
+  calcCar();
+}
+
+function calcCar() {
+  var currentAge  = Number(document.getElementById('car_currentage').value) || 35;
+  var endAge      = Number(document.getElementById('car_endage').value) || 70;
+  var price       = Number(document.getElementById('car_price').value) || 0;
+  var trade       = Number(document.getElementById('car_trade').value) || 0;
+  var monthly     = Number(document.getElementById('car_monthly').value) || 0;
+  var tax         = Number(document.getElementById('car_tax').value) || 0;
+  var currentSell = carStatus === 'have' ? (Number(document.getElementById('car_current_sell').value) || 0) : 0;
+  var cycle       = carCycle === 0
+    ? (Number(document.getElementById('car_cycle_input').value) || 3)
+    : carCycle;
+  if (cycle < 1) cycle = 1;
+
+  localStorage.setItem('carData3', JSON.stringify({
+    currentage:currentAge, endage:endAge, price:price, trade:trade,
+    monthly:monthly, tax:tax, cycle:cycle, status:carStatus, currentSell:currentSell
+  }));
+
+  var totalYears = Math.max(0, endAge - currentAge);
+  var times      = Math.floor(totalYears / cycle);
+
+  // 初回費用
+  // 車なし：車両価格をそのまま支出
+  // 今の車売って買い替え：車両価格 - 今の車の売却額
+  var firstCost  = carStatus === 'have' ? Math.max(0, price - currentSell) : price;
+  // 2回目以降：車両価格 - 乗り換え時売却額
+  var laterCost  = Math.max(0, price - trade);
+  var totalBuy   = firstCost + laterCost * Math.max(0, times - 1);
+
+  // 維持費
+  var totalMonthly = monthly * 12 * totalYears;
+  var totalTax     = tax * totalYears;
+
+  // 車検（3年サイクルは乗り換え前なのでなし、それ以上は発生）
+  var shakenCount = 0;
+  if (cycle > 3) {
+    var shakenInCycle = 1 + Math.floor((cycle - 3) / 2);
+    shakenCount = shakenInCycle * times;
+  }
+  var totalShaken = shakenCount * 8;
+
+  var grandTotal = totalBuy + totalMonthly + totalTax + totalShaken;
+  var perYear    = totalYears > 0 ? Math.round(grandTotal / totalYears) : 0;
+  var perMonth   = Math.round(perYear / 12);
+
+  // イベントデータ
+  carEventsData = [];
+  carEventsData.push({ age: currentAge, type: 'oneExpense', amount: firstCost, note: carStatus === 'have' ? '車買い替え（売却後実質' + firstCost + '万）' : '車購入（初回）' });
+  carEventsData.push({ age: currentAge, type: 'expenseAdd', amount: monthly, note: '車月維持費' });
+  for (var i = 1; i < times; i++) {
+    var replaceAge = currentAge + cycle * i;
+    if (replaceAge < endAge) {
+      carEventsData.push({ age: replaceAge, type: 'oneExpense', amount: laterCost, note: '車乗り換え（実質' + laterCost + '万）' });
+    }
+  }
+
+  // 結果
+  var firstLabel = carStatus === 'have'
+    ? '初回（売却後）' + firstCost + '万'
+    : '初回購入 ' + firstCost + '万';
+
+  var html = '<div style="background:linear-gradient(135deg,#1a3560,#0d2040);border-radius:16px;padding:18px 20px;margin-bottom:12px">'
+    + '<div style="color:rgba(255,255,255,.6);font-size:12px;margin-bottom:4px">生涯カーライフ総コスト</div>'
+    + '<div style="font-family:Nunito,sans-serif;font-weight:900;font-size:32px;color:#fff">' + grandTotal.toLocaleString() + '<span style="font-size:16px;margin-left:4px">万円</span></div>'
+    + '<div style="color:rgba(255,255,255,.55);font-size:12px;margin-top:6px">' + currentAge + '歳〜' + endAge + '歳の' + totalYears + '年間 / ' + cycle + '年ごと乗り換え' + times + '回</div>'
+    + '</div>'
+    + '<div class="furu-result-grid">'
+    + '<div class="furu-kpi blue"><div class="fk-label">車両費合計</div><div class="fk-value">' + totalBuy.toLocaleString() + '</div><div class="fk-unit">万円</div></div>'
+    + '<div class="furu-kpi orange"><div class="fk-label">維持費合計</div><div class="fk-value">' + totalMonthly.toLocaleString() + '</div><div class="fk-unit">万円</div></div>'
+    + '<div class="furu-kpi teal"><div class="fk-label">1年あたり</div><div class="fk-value">' + perYear.toLocaleString() + '</div><div class="fk-unit">万円/年</div></div>'
+    + '<div class="furu-kpi green"><div class="fk-label">1ヶ月あたり</div><div class="fk-value">' + perMonth.toLocaleString() + '</div><div class="fk-unit">万円/月</div></div>'
+    + '</div>'
+    + '<div style="margin-top:10px;font-size:11px;color:#9ab0c4;line-height:1.7;background:#f8fcff;border-radius:10px;padding:10px 12px">'
+    + firstLabel + ' ＋ 乗り換え' + (times > 1 ? (times - 1) + '回×' + laterCost + '万' : '0回') + ' ＋ 維持費' + totalMonthly + '万 ＋ 自動車税' + totalTax + '万' + (totalShaken > 0 ? ' ＋ 車検' + totalShaken + '万' : '')
+    + '<br><br><b>反映されるイベント：</b><br>'
+    + carEventsData.map(function(e) { return '・' + e.age + '歳：' + e.note + (e.type === 'expenseAdd' ? '（月+' + e.amount + '万）' : ''); }).join('<br>')
+    + '</div>';
+
+  document.getElementById('carResult').innerHTML = html;
+}
+
+function calcCar() {
+  var currentAge = Number(document.getElementById('car_currentage').value) || 35;
+  var endAge     = Number(document.getElementById('car_endage').value) || 70;
+  var price      = Number(document.getElementById('car_price').value) || 0;
+  var trade      = Number(document.getElementById('car_trade').value) || 0;
+  var monthly    = Number(document.getElementById('car_monthly').value) || 0;
+  var tax        = Number(document.getElementById('car_tax').value) || 0;
+  var cycle      = carCycle === 0
+    ? (Number(document.getElementById('car_cycle_input').value) || 3)
+    : carCycle;
+
+  if (cycle < 1) cycle = 1;
+  localStorage.setItem('carData3', JSON.stringify({ currentage:currentAge, endage:endAge, price:price, trade:trade, monthly:monthly, tax:tax, cycle:cycle }));
+
+  var totalYears = Math.max(0, endAge - currentAge);
+  var times      = Math.floor(totalYears / cycle); // 乗り換え回数
+  var netBuy     = Math.max(0, price - trade);     // 1回あたりの実質購入費
+
+  // 初回購入（下取りなし）
+  var firstBuy   = price;
+  // 2回目以降は下取りあり
+  var laterBuys  = netBuy * Math.max(0, times - 1);
+  var totalBuy   = firstBuy + laterBuys;
+
+  // 維持費（月額×12×年数）
+  var totalMonthly = monthly * 12 * totalYears;
+
+  // 自動車税（年額×年数）
+  var totalTax = tax * totalYears;
+
+  // 3年サイクルの場合、初回車検は3年後なので乗り換え前に車検なし
+  // 車検は cycle > 3 の場合のみ発生（初回3年、以降2年ごと）
+  var shakenCount = 0;
+  if (cycle > 3) {
+    // 1サイクル内で初回3年後+2年ごと
+    var shakenInCycle = 1 + Math.floor((cycle - 3) / 2);
+    shakenCount = shakenInCycle * times;
+  }
+  var shakenCostPer = 8; // 車検1回あたり概算8万円
+  var totalShaken = shakenCount * shakenCostPer;
+
+  var grandTotal = totalBuy + totalMonthly + totalTax + totalShaken;
+  var perYear    = totalYears > 0 ? Math.round(grandTotal / totalYears) : 0;
+  var perMonth   = Math.round(perYear / 12);
+
+  // イベントデータ生成
+  carEventsData = [];
+  // 初回購入
+  carEventsData.push({ age: currentAge, type: 'oneExpense', amount: price, note: '車購入（初回）' });
+  // 維持費
+  carEventsData.push({ age: currentAge, type: 'expenseAdd', amount: monthly, note: '車月維持費' });
+  // 乗り換え（2回目以降）
+  for (var i = 1; i < times; i++) {
+    var replaceAge = currentAge + cycle * i;
+    if (replaceAge < endAge) {
+      carEventsData.push({ age: replaceAge, type: 'oneExpense', amount: netBuy, note: '車乗り換え' + (i+1) + '回目（実質' + netBuy + '万）' });
+    }
+  }
+
+  // 結果表示
+  var html = '<div style="background:linear-gradient(135deg,#1a3560,#0d2040);border-radius:16px;padding:18px 20px;margin-bottom:12px">'
+    + '<div style="color:rgba(255,255,255,.6);font-size:12px;margin-bottom:4px">生涯カーライフ総コスト</div>'
+    + '<div style="font-family:Nunito,sans-serif;font-weight:900;font-size:32px;color:#fff">' + grandTotal.toLocaleString() + '<span style="font-size:16px;margin-left:4px">万円</span></div>'
+    + '<div style="color:rgba(255,255,255,.55);font-size:12px;margin-top:6px">' + currentAge + '歳〜' + endAge + '歳の' + totalYears + '年間 / ' + cycle + '年ごとに乗り換え' + (times > 0 ? times + '回' : '') + '</div>'
+    + '</div>'
+    + '<div class="furu-result-grid">'
+    + '<div class="furu-kpi blue"><div class="fk-label">車両費合計</div><div class="fk-value">' + totalBuy.toLocaleString() + '</div><div class="fk-unit">万円</div></div>'
+    + '<div class="furu-kpi orange"><div class="fk-label">維持費合計</div><div class="fk-value">' + totalMonthly.toLocaleString() + '</div><div class="fk-unit">万円</div></div>'
+    + '<div class="furu-kpi teal"><div class="fk-label">1年あたり</div><div class="fk-value">' + perYear.toLocaleString() + '</div><div class="fk-unit">万円/年</div></div>'
+    + '<div class="furu-kpi green"><div class="fk-label">1ヶ月あたり</div><div class="fk-value">' + perMonth.toLocaleString() + '</div><div class="fk-unit">万円/月</div></div>'
+    + '</div>'
+    + '<div style="margin-top:10px;font-size:11px;color:#9ab0c4;line-height:1.6;background:#f8fcff;border-radius:10px;padding:10px 12px">'
+    + '内訳：車両費 ' + totalBuy + '万 ＋ 月維持費 ' + totalMonthly + '万 ＋ 自動車税 ' + totalTax + '万' + (totalShaken > 0 ? ' ＋ 車検 ' + totalShaken + '万' : ' ＋ 車検0万（乗り換え前なし）')
+    + '</div>';
+
+  // イベント一覧
+  if (carEventsData.length) {
+    html += '<div style="margin-top:10px;background:#f0eeff;border-radius:12px;padding:12px 14px;font-size:12px;color:#5040c0;line-height:1.9">'
+      + '<b>反映されるイベント：</b><br>'
+      + carEventsData.map(function(e) { return '・' + e.age + '歳：' + e.note + (e.type === 'expenseAdd' ? '（月+' + e.amount + '万）' : '（−' + e.amount + '万）'); }).join('<br>')
+      + '</div>';
+  }
+
+  document.getElementById('carResult').innerHTML = html;
+}
+
+function applyCar() {
+  if (!carEventsData.length) return;
+  var eventBody = document.getElementById('eventBody');
+  if (!eventBody.classList.contains('open')) {
+    var togBtn = document.querySelector('[onclick*="eventBody"]');
+    if (togBtn) tog('eventBody', togBtn);
+  }
+  carEventsData.forEach(function(ev) {
+    addEvent();
+    var container = document.getElementById('eventList');
+    var last = container.lastElementChild;
+    last.querySelector('.age').value    = ev.age;
+    last.querySelector('.type').value   = ev.type;
+    last.querySelector('.amount').value = ev.amount;
+    last.querySelector('.note').value   = ev.note;
+  });
+  closeCarModal();
+  var resultPage = document.getElementById('page-result');
+  if (resultPage.classList.contains('active')) goBack();
+  showToast('&#10003; カーライフのイベントを' + carEventsData.length + '件追加しました');
+}
+
+// ===== 教育費シミュレーター（複数人対応） =====
+var eduEventsData = [];
+var eduChildCount = 0;
+
+var EDU_COST = {
+  nursery: { pub: 19,  pri: 35  }, // 幼稚園（令和5年度・年額）
+  elem:    { pub: 34,  pri: 183 }, // 小学校
+  middle:  { pub: 54,  pri: 156 }, // 中学校
+  high:    { pub: 60,  pri: 103 }, // 高校
+  uni:     { pub: 61,  pri: 100 }  // 大学（国公立/私立文系）
+};
+
+function openEduModal() {
+  // 子どもが1人もいなければ初期で1人追加
+  if (eduChildCount === 0) addChild();
+  calcEdu();
+  document.getElementById('eduModal').classList.add('show');
+}
+function closeEduModal() { document.getElementById('eduModal').classList.remove('show'); }
+
+function addChild() {
+  eduChildCount++;
+  var idx = eduChildCount;
+  var container = document.getElementById('edu_children_list');
+  var div = document.createElement('div');
+  div.id = 'edu_child_' + idx;
+  div.style.cssText = 'background:#f8fcff;border:1.5px solid #d8eaf5;border-radius:14px;padding:14px;margin-bottom:10px;position:relative';
+  div.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+    + '<div style="font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:#106040">子ども ' + idx + '人目</div>'
+    + (idx > 1 ? '<button onclick="removeChild(' + idx + ')" style="background:#fff0f0;border:none;border-radius:8px;color:#ff5f5f;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer;font-family:Noto Sans JP,sans-serif">削除</button>' : '')
+    + '</div>'
+    + '<div style="display:flex;gap:10px;margin-bottom:10px">'
+    + '<div style="flex:1"><div style="font-size:11px;font-weight:700;color:#5a7a96;margin-bottom:5px">現在の年齢</div>'
+    + '<div class="exp-wrap"><input type="number" id="edu_age_' + idx + '" value="0" min="0" max="18" inputmode="decimal" oninput="calcEdu()"><span class="exp-unit">歳</span></div></div>'
+    + '</div>'
+    + '<div style="font-size:11px;font-weight:700;color:#5a7a96;margin-bottom:6px">進学コース</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
+    + '<label class="edu-course-btn"><input type="radio" name="edu_course_' + idx + '" value="all_pub" checked onchange="calcEdu()"> &#127968; 全部公立</label>'
+    + '<label class="edu-course-btn"><input type="radio" name="edu_course_' + idx + '" value="uni_pri" onchange="calcEdu()"> &#127979; 大学のみ私立</label>'
+    + '<label class="edu-course-btn"><input type="radio" name="edu_course_' + idx + '" value="hi_pri" onchange="calcEdu()"> &#127979; 高校〜私立</label>'
+    + '<label class="edu-course-btn"><input type="radio" name="edu_course_' + idx + '" value="all_pri" onchange="calcEdu()"> &#127775; 全部私立</label>'
+    + '</div>';
+  container.appendChild(div);
+  calcEdu();
+}
+
+function removeChild(idx) {
+  var el = document.getElementById('edu_child_' + idx);
+  if (el) el.remove();
+  calcEdu();
+}
+
+function calcEdu() {
+  var parentAge = Number(document.getElementById('edu_parentage').value) || 35;
+  eduEventsData = [];
+  var totalMap = {}; // 年齢→合計コストのマップ（同じ年齢分を合算）
+  var grandTotal = 0;
+  var childSummaries = [];
+
+  // 現存する子どものカードを走査
+  var children = document.querySelectorAll('[id^="edu_child_"]');
+  children.forEach(function(card) {
+    var idx = card.id.replace('edu_child_', '');
+    var ageEl = document.getElementById('edu_age_' + idx);
+    if (!ageEl) return;
+    var childAge  = Number(ageEl.value) || 0;
+    var courseEl  = document.querySelector('input[name="edu_course_' + idx + '"]:checked');
+    var courseVal = courseEl ? courseEl.value : 'all_pub';
+
+    var isPriNursery = courseVal === 'all_pri';
+    var isPriElem    = courseVal === 'all_pri';
+    var isPriMiddle  = courseVal === 'all_pri';
+    var isPriHigh    = courseVal === 'all_pri' || courseVal === 'hi_pri';
+    var isPriUni     = courseVal !== 'all_pub';
+
+    var stages = [
+      { label:'幼稚園', ageChild:3,  cost: Math.round((isPriNursery ? EDU_COST.nursery.pri : EDU_COST.nursery.pub) / 3) },
+      { label:'小学校', ageChild:6,  cost: Math.round((isPriElem    ? EDU_COST.elem.pri    : EDU_COST.elem.pub)    / 6) },
+      { label:'中学校', ageChild:12, cost: Math.round((isPriMiddle  ? EDU_COST.middle.pri  : EDU_COST.middle.pub)  / 3) },
+      { label:'高校',   ageChild:15, cost: Math.round((isPriHigh    ? EDU_COST.high.pri    : EDU_COST.high.pub)    / 3) },
+      { label:'大学',   ageChild:18, cost: Math.round((isPriUni     ? EDU_COST.uni.pri     : EDU_COST.uni.pub)     / 4) }
+    ];
+
+    var childTotal = 0;
+    var courseLabel = {all_pub:'全公立', uni_pri:'大学私立', hi_pri:'高校〜私立', all_pri:'全私立'}[courseVal];
+    stages.forEach(function(st) {
+      if (st.ageChild < childAge) return;
+      var parentAtEvent = parentAge + (st.ageChild - childAge);
+      childTotal += st.cost;
+      grandTotal += st.cost;
+      // 同じ年齢のイベントは合算
+      var key = parentAtEvent + '_' + st.label;
+      eduEventsData.push({ age: parentAtEvent, type: 'expenseAdd', amount: st.cost, note: '教育費（子' + idx + '：' + st.label + '）', ageChild: st.ageChild });
+    });
+    childSummaries.push({ idx: idx, total: childTotal, course: courseLabel });
+  });
+
+  // 結果表示
+  var html = '';
+  if (childSummaries.length === 0) {
+    html = '<div style="text-align:center;color:#9ab0c4;font-size:13px;padding:16px">子どもを追加してください</div>';
+  } else {
+    html = '<div style="background:linear-gradient(135deg,#1a3560,#0d2040);border-radius:16px;padding:16px 18px;margin-bottom:10px">'
+      + '<div style="color:rgba(255,255,255,.6);font-size:12px;margin-bottom:4px">教育費総額（全員分）</div>'
+      + '<div style="font-family:Nunito,sans-serif;font-weight:900;font-size:28px;color:#fff">' + grandTotal.toLocaleString() + '<span style="font-size:14px;margin-left:4px">万円</span></div>'
+      + '</div>';
+
+    // 子どもごとの内訳
+    childSummaries.forEach(function(c) {
+      html += '<div class="furu-kpi green" style="margin-bottom:8px;text-align:left;padding:12px 14px">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center">'
+        + '<div style="font-size:12px;font-weight:700">子ども' + c.idx + '人目（' + c.course + '）</div>'
+        + '<div style="font-family:Nunito,sans-serif;font-weight:900;font-size:18px">' + c.total.toLocaleString() + '万円</div>'
+        + '</div></div>';
+    });
+
+    if (eduEventsData.length) {
+      html += '<div style="background:#e4f5ee;border-radius:12px;padding:12px 14px;font-size:12px;color:#106040;line-height:1.9;margin-top:4px">'
+        + '<b>反映されるイベント：</b><br>'
+        + eduEventsData.map(function(e) { return '・親' + e.age + '歳（子' + e.ageChild + '歳）：' + e.note + '（+' + e.amount + '万/年）'; }).join('<br>')
+        + '</div>';
+    }
+  }
+
+  document.getElementById('eduResult').innerHTML = html;
+  document.getElementById('eduEvents').style.display = 'none';
+}
+
+function applyEdu() {
+  if (!eduEventsData.length) return;
+  var eventBody = document.getElementById('eventBody');
+  if (!eventBody.classList.contains('open')) {
+    var togBtn = document.querySelector('[onclick*="eventBody"]');
+    if (togBtn) tog('eventBody', togBtn);
+  }
+  eduEventsData.forEach(function(ev) {
+    addEvent();
+    var container = document.getElementById('eventList');
+    var last = container.lastElementChild;
+    last.querySelector('.age').value    = ev.age;
+    last.querySelector('.type').value   = ev.type;
+    last.querySelector('.amount').value = ev.amount;
+    last.querySelector('.note').value   = ev.note;
+  });
+  closeEduModal();
+  var resultPage = document.getElementById('page-result');
+  if (resultPage.classList.contains('active')) goBack();
+  showToast('&#10003; 教育費イベントを' + eduEventsData.length + '件追加しました');
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a3560;color:#fff;padding:12px 20px;border-radius:50px;font-size:13px;font-weight:700;z-index:300;opacity:0;transition:opacity .3s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.2);font-family:Noto Sans JP,sans-serif;max-width:90vw;text-align:center';
+    document.body.appendChild(t);
+  }
+  t.innerHTML = msg;
+  t.style.opacity = '1';
+  setTimeout(function() { t.style.opacity = '0'; }, 2500);
+}
+
+// ===== ふるさと納税シミュレーター =====
+var FURU_KEYS = ['income','spouse','dependents','mortgage','ideco','done'];
+
+function openFurusatoModal() {
+  loadFurusato();
+  calcFurusato();
+  document.getElementById('furusatoModal').classList.add('show');
+}
+
+function closeFurusatoModal() {
+  document.getElementById('furusatoModal').classList.remove('show');
+}
+
+function loadFurusato() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('furusatoData') || '{}');
+    if (saved.income)     document.getElementById('furu_income').value     = saved.income;
+    if (saved.spouse !== undefined) document.getElementById('furu_spouse').value = saved.spouse;
+    if (saved.dependents !== undefined) document.getElementById('furu_dependents').value = saved.dependents;
+    if (saved.mortgage !== undefined) document.getElementById('furu_mortgage').value = saved.mortgage;
+    if (saved.ideco)      document.getElementById('furu_ideco').value      = saved.ideco;
+    if (saved.done)       document.getElementById('furu_done').value       = saved.done;
+  } catch(e) {}
+}
+
+function saveFurusato() {
+  var data = {
+    income:     document.getElementById('furu_income').value,
+    spouse:     document.getElementById('furu_spouse').value,
+    dependents: document.getElementById('furu_dependents').value,
+    mortgage:   document.getElementById('furu_mortgage').value,
+    ideco:      document.getElementById('furu_ideco').value,
+    done:       document.getElementById('furu_done').value
+  };
+  localStorage.setItem('furusatoData', JSON.stringify(data));
+}
+
+function resetFurusato() {
+  document.getElementById('furu_income').value     = 500;
+  document.getElementById('furu_spouse').value     = 0;
+  document.getElementById('furu_dependents').value = 0;
+  document.getElementById('furu_mortgage').value   = 0;
+  document.getElementById('furu_ideco').value      = 0;
+  document.getElementById('furu_done').value       = 0;
+  localStorage.removeItem('furusatoData');
+  calcFurusato();
+}
+
+function calcFurusato() {
+  saveFurusato();
+
+  var income     = Number(document.getElementById('furu_income').value) || 0;
+  var spouse     = Number(document.getElementById('furu_spouse').value);
+  var dependents = Number(document.getElementById('furu_dependents').value) || 0;
+  var mortgage   = Number(document.getElementById('furu_mortgage').value);
+  var ideco      = Number(document.getElementById('furu_ideco').value) || 0;
+  var done       = Number(document.getElementById('furu_done').value) || 0;
+
+  // 基本上限（年収の2%を円換算）
+  var limit = income * 10000 * 0.02;
+
+  // 補正
+  if (spouse === 1)     limit = limit * 0.9;
+  limit = limit - dependents * 5000;
+  if (mortgage === 1)   limit = limit * 0.8;
+
+  // iDeCo補正（年間掛金の約20%分を上限から減算）
+  var idecoYear = ideco * 12;
+  limit = limit - idecoYear * 0.2;
+
+  // 最低0
+  limit = Math.max(0, Math.round(limit));
+
+  var jibutan   = 2000;
+  var recommend = Math.max(0, limit - jibutan);
+  var remaining = Math.max(0, limit - done);
+  var remainingAfterJibutan = Math.max(0, remaining - (done === 0 ? jibutan : 0));
+
+  // 結果カード
+  var remainColor = remaining <= 0 ? 'red' : 'green';
+  var html = '<div class="furu-result-grid">'
+    + '<div class="furu-kpi orange"><div class="fk-label">寄付上限目安</div><div class="fk-value">' + limit.toLocaleString() + '</div><div class="fk-unit">円</div></div>'
+    + '<div class="furu-kpi teal"><div class="fk-label">自己負担</div><div class="fk-value">2,000</div><div class="fk-unit">円（固定）</div></div>'
+    + '<div class="furu-kpi blue"><div class="fk-label">おすすめ寄付額</div><div class="fk-value">' + recommend.toLocaleString() + '</div><div class="fk-unit">円</div></div>'
+    + '<div class="furu-kpi ' + remainColor + '"><div class="fk-label">あと使える額</div><div class="fk-value">' + remaining.toLocaleString() + '</div><div class="fk-unit">円</div></div>'
+    + '</div>';
+
+  document.getElementById('furusatoResult').innerHTML = html;
+
+  // 住宅ローン警告
+  document.getElementById('furusatoWarn').style.display = mortgage === 1 ? 'block' : 'none';
+}
+
+// ===== 支出詳細モーダル =====
+var EXP_KEYS = ['housing','insurance','phone','utilities','carLoan','allowance','fixedOther','food','dailyGoods','entertainment','variableOther'];
+
+function loadExpenseDetail() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('expenseDetail') || '{}');
+    EXP_KEYS.forEach(function(k) {
+      var el = document.getElementById('ed_' + k);
+      if (el) el.value = saved[k] || 0;
+    });
+  } catch(e) {}
+  calcExpTotal();
+}
+
+function saveExpenseDetail() {
+  var data = {};
+  EXP_KEYS.forEach(function(k) {
+    var el = document.getElementById('ed_' + k);
+    data[k] = el ? Number(el.value) || 0 : 0;
+  });
+  localStorage.setItem('expenseDetail', JSON.stringify(data));
+}
+
+function calcExpTotal() {
+  var total = 0;
+  EXP_KEYS.forEach(function(k) {
+    var el = document.getElementById('ed_' + k);
+    total += el ? Number(el.value) || 0 : 0;
+  });
+  var totalEl = document.getElementById('expTotalYen');
+  var manEl   = document.getElementById('expTotalMan');
+  if (totalEl) totalEl.textContent = total.toLocaleString();
+  if (manEl)   manEl.textContent   = total > 0 ? '（約' + (Math.round(total / 10000 * 10) / 10) + '万円）' : '';
+  return total;
+}
+
+function openExpenseModal() {
+  loadExpenseDetail();
+  document.getElementById('expenseModal').classList.add('show');
+}
+
+function closeExpenseModal() {
+  document.getElementById('expenseModal').classList.remove('show');
+}
+
+function applyExpense() {
+  var total = calcExpTotal();
+  saveExpenseDetail();
+  // 円→万円に変換してexpensesにセット（小数第1位まで）
+  var man = Math.round(total / 10000 * 10) / 10;
+  document.getElementById('expenses').value = man;
+  closeExpenseModal();
+}
+
+// 起動時にlocalStorageから復元
+loadExpenseDetail();
+
+</script>
+
+</html>
